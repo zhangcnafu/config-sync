@@ -7,11 +7,8 @@ dsh/*/.plugin-manager/
 dsh/*/.dsh-market/
 dsh/*/cordis.yml
 
-# ---- VSCode 运行态 ----
-vscode/logs/
-vscode/*.log
-
 # ---- 杂项 ----
+*.log
 .DS_Store
 Thumbs.db
 desktop.ini

@@ -1,9 +1,10 @@
 #!/bin/sh
-# 提交前把本机 DSH profile 的最新清单抓进 dsh/ 并暂存，
+# 提交前把本机 DSH profile 的最新清单抓进 dsh/<profile>/ 并暂存，
 # 这样"改了 DSH 配置忘了提交"不会发生。
 #
+# VSCode 的 profile 是手动导出的 .code-profile，不参与自动同步。
 # 停用：git config --unset core.hooksPath
-# 本机没有 DSH 时脚本会静默退出（exit 0），不影响正常提交。
+# 本机没有 DSH 时静默退出（exit 0），不影响正常提交。
 
 repo_root=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0
 script="$repo_root/dsh/sync.ps1"

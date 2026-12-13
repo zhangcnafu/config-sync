@@ -2,3 +2,4 @@
 dsh/*/*.json -text
 dsh/*/*.yml  -text
 dsh/*/*.yaml -text
+vscode/profiles/*.code-profile -text

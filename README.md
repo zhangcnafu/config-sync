@@ -15,13 +15,16 @@ config-sync/
 │     ├─ pnpm-workspace.yaml    pnpm 安装参数与脚本审批
 │     └─ cordis.patch.yml       配置覆盖层
 ├─ vscode/
-│  └─ README.md                 VSCode 配置（settings / keybindings / extensions）
-├─ .githooks/pre-commit         提交前自动抓本机清单并暂存
+│  ├─ profiles/
+│  │  └─ docs.code-profile      ← 从 VSCode 导出的 docs profile
+│  └─ README.md
+├─ .githooks/pre-commit         提交前自动抓 DSH 清单并暂存
 ├─ .gitignore
 └─ .gitattributes
 ```
 
-按 profile 分目录：现在是 `dsh/desktop/`，以后要同步别的 profile（如 `web`）就再加 `dsh/web/`。
+DSH 按 profile 分目录（`dsh/desktop/`），以后同步 `web` 再加 `dsh/web/`；
+VSCode 只存导出的 `.code-profile` 文件，命名 `vscode/profiles/<profile>.code-profile`。
 
 ## 同步模型
 
@@ -35,7 +38,7 @@ DSH 没有跨机同步，所以靠显式操作：
 | `pwsh -File dsh/sync.ps1 pull` | 仓库 → 本机 | 用仓库版本覆盖本机 profile（先备份到 `%TEMP%`） |
 
 `git config core.hooksPath .githooks` 已设置：每次 `git commit` 会先跑
-`sync.ps1 push -Stage -Quiet`，把本机最新清单自动带进提交——**改了配置就不会漏提交**。
+`dsh/sync.ps1 push -Stage -Quiet`，把本机最新清单自动带进提交——**改了配置就不会漏提交**。
 停用：`git config --unset core.hooksPath`。
 
 ## 本机路径可配置
@@ -96,6 +99,23 @@ pwsh -File dsh/sync.ps1 pull       # 用仓库版本覆盖本机清单（首次�
 | 改了 DSH 配置要入库 | `git commit` 即可（钩子自动抓取），或先 `push -Stage` |
 | 拉到别机器的改动 | `git pull` → `pwsh -File dsh/sync.ps1 pull` → 重启 DSH |
 | 同步别的 profile | `-Profile web`（或改 `config.json` 的 `profile`） |
+
+## VSCode
+
+只存 VSCode 自己导出的 `.code-profile` 文件，没有脚本、不自动同步：
+
+```
+vscode/profiles/docs.code-profile
+```
+
+| 步骤 | 操作 |
+|---|---|
+| 导出 | VSCode → Profiles → 选中 profile → `...` → **Export...** → 存到 `vscode/profiles/<profile>.code-profile` |
+| 导入 | VSCode → Profiles → `New Profile` 下拉 → **Import Profile...** → 选这个文件 |
+| 更新 | 改完配置重新 Export 一次覆盖，`git diff` 里能看到设置和扩展的变化 |
+
+`.code-profile` 是自包含的单行 JSON（profile 名、settings、extensions、可选的 keybindings/tasks/snippets/mcp），
+导入不依赖本机路径。细节见 [vscode/README.md](vscode/README.md)。
 
 ## 永不入库
 
