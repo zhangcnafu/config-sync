@@ -1,0 +1,4 @@
+{
+  "$comment": "复制为 config.local.json 后按本机情况覆盖；该文件已 gitignore，不会入库。{profile} 会被替换成实际 profile 名。",
+  "profileDir": "%LOCALAPPDATA%\\dsh\\profiles\\{profile}"
+}

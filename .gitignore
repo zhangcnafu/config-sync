@@ -1,0 +1,18 @@
+# 本机差异（profileDir 等），每台机器自己建
+dsh/config.local.json
+
+# 万一 profileDir 被指向仓库内，这些运行态也不能进仓库
+dsh/*/node_modules/
+dsh/*/.plugin-manager/
+dsh/*/.dsh-market/
+dsh/*/cordis.yml
+
+# ---- VSCode 运行态 ----
+vscode/logs/
+vscode/*.log
+
+# ---- 杂项 ----
+.DS_Store
+Thumbs.db
+desktop.ini
+*.tmp

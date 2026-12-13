@@ -1,0 +1,4 @@
+# 配置清单按原始字节入库，避免 core.autocrlf 改写换行导致无意义 diff
+dsh/*/*.json -text
+dsh/*/*.yml  -text
+dsh/*/*.yaml -text
