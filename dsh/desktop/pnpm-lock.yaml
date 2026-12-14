@@ -14,12 +14,15 @@ importers:
       dsh-mcp-studio:
         specifier: 1.0.6
         version: 1.0.6
+      dsh-notion-oauth-ui:
+        specifier: 1.0.3
+        version: 1.0.3
       dsh-whale-widget:
         specifier: 0.4.2
         version: 0.4.2
       dshmarket:
-        specifier: 1.88.0
-        version: 1.88.0
+        specifier: 1.88.1
+        version: 1.88.1
 
 packages:
 
@@ -82,6 +85,10 @@ packages:
     resolution: {integrity: sha512-TQMmc3w+5AxjpL8iIiwebF73dRDF4fBIieAqGn9RGCWaEVwQ6Fb2cGe31Yns0RRIzii5goJ1Y7xbMwo1TxMplw==}
     engines: {node: '>= 20.19.0'}
 
+  commander@15.1.0:
+    resolution: {integrity: sha512-cgnQ88TRrWcC7pVq46RzJVRMktu3W2RcbnoidnfBsl1bmDCBwJS/udcIZpKoCrbAYYaCqsz1yZCVIgbIaU3ddQ==}
+    engines: {node: '>=22.12.0'}
+
   cookie-es@1.2.3:
     resolution: {integrity: sha512-lXVyvUvrNXblMqzIRrxHb57UUVmqsSWlxqt3XIjCkUP0wDAf6uicO6KMbEgYrMNtEvWgWHwe42CKxPu9MYAnWw==}
 
@@ -118,14 +125,23 @@ packages:
       react:
         optional: true
 
+  dsh-notion-oauth-ui@1.0.3:
+    resolution: {integrity: sha512-x/X7mA+ECZ/qzs8a/3MBhMckcVmCWYnuaD7c9NG4jzxKceYFu3HmaJn0zldiTbv6oTHPPr/lTRtdE0ZnQSP5Ww==}
+    engines: {dsh: '>=0.1.5-rc.3', node: '>=22.12.0'}
+    peerDependencies:
+      react: '>=18'
+    peerDependenciesMeta:
+      react:
+        optional: true
+
   dsh-whale-widget@0.4.2:
     resolution: {integrity: sha512-aGDUfd3b2Abv4PoUn1KtnlasOIkoqgvIOR2+rAIEPDOt1qlHB7emlTq+4zdyoV5ZiicS+tkugPk86GyVUoDggQ==}
 
-  dshmarket@1.88.0:
-    resolution: {integrity: sha512-jBkZjn8RSrChyF7V/NOphru8uiaYXg85vhj+fG0LiUkoaWiCqs6p7WWhyzmFd7Quloo9NBZt5xaRcJh8TPoLLA==}
+  dshmarket@1.88.1:
+    resolution: {integrity: sha512-OFog5T8jn+Nf8WjiLTBHBfR2QuIgLSOe1Opn3ywA8IeiquKKjNixdESzt9g6kxo5JD7MVYvD0efK9SdPpfUBsQ==}
     peerDependencies:
       '@deepseek-ai/cordis': ^4.0.1
-      '@deepseek-ai/dsh-settings': ^0.1.0-rc.7 || ^0.1.1-rc.2 || ^0.1.2-alpha.2 || ^0.2.0-rc.1 || ^0.2.1-alpha.3 || ^0.2.1-rc.1 || ^0.2.2-rc.1 || ^0.2.3-alpha.1
+      '@deepseek-ai/dsh-settings': ^0.1.0-rc.7 || ^0.1.1-rc.2 || ^0.1.2-alpha.2 || ^0.2.0-rc.1 || ^0.2.1-alpha.3 || ^0.2.1-rc.1 || ^0.2.2-rc.1 || ^0.2.3-alpha.1 || ^0.3.0-alpha.1
       '@deepseek-ai/schemastery': ^3.18.1
     peerDependenciesMeta:
       '@deepseek-ai/dsh-settings':
@@ -365,6 +381,8 @@ snapshots:
     dependencies:
       readdirp: 5.1.1
 
+  commander@15.1.0: {}
+
   cookie-es@1.2.3: {}
 
   crossws@0.3.5:
@@ -430,9 +448,13 @@ snapshots:
       - ocache
       - uploadthing
 
+  dsh-notion-oauth-ui@1.0.3:
+    dependencies:
+      commander: 15.1.0
+
   dsh-whale-widget@0.4.2: {}
 
-  dshmarket@1.88.0:
+  dshmarket@1.88.1:
     dependencies:
       js-yaml: 4.3.3
       undici: 7.30.5

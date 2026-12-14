@@ -35,3 +35,7 @@
   name: "@wxg-prc-cpg/browser-skill-dsh-plugin"
   config:
     bskPath: 'D:\computerTool\browser-skill'
+- id: locale
+  name: "@deepseek-ai/dsh-client-locale"
+  config:
+    preference: zh

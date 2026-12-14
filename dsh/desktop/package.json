@@ -4,20 +4,23 @@
   "dependencies": {
     "@wxg-prc-cpg/browser-skill-dsh-plugin": "0.6.0",
     "dsh-mcp-studio": "1.0.6",
+    "dsh-notion-oauth-ui": "1.0.3",
     "dsh-whale-widget": "0.4.2",
-    "dshmarket": "1.88.0"
+    "dshmarket": "1.88.1"
   },
   "dsh": {
     "profile": {
       "bundles": [
         "@deepseek-ai/dsh-base",
         "@deepseek-ai/dsh-web-app",
+        "@deepseek-ai/dsh-desktop-host",
         "@deepseek-ai/dsh-experimental-plugin-market-bundle",
         "dshmarket",
         "@wxg-prc-cpg/browser-skill-dsh-plugin",
         "dsh-whale-widget",
         "@deepseek-ai/dsh-experimental-forge-bundle",
-        "dsh-mcp-studio"
+        "dsh-mcp-studio",
+        "dsh-notion-oauth-ui"
       ]
     }
   }
