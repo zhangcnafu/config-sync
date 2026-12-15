@@ -3,21 +3,40 @@ import { defineConfig } from 'vitepress'
 export default defineConfig({
   lang: 'zh-CN',
   title: 'config-sync',
-  description: '软件配置同步与 DBHub 接入文档',
+  description: 'DBHub、DeepSeek Harness 与 VSCode 配置同步文档',
   themeConfig: {
     nav: [
       { text: '首页', link: '/' },
-      { text: 'DBHub', link: '/DBHub/DBHub简介' }
+      { text: 'config-sync', link: '/DBHub/', activeMatch: '^/(DBHub|dsh|vscode)/' }
     ],
     sidebar: [
       {
         text: 'DBHub',
+        link: '/DBHub/',
         items: [
-          { text: 'DBHub 简介', link: '/DBHub/DBHub简介' },
-          { text: 'DBHub 配置手顺', link: '/DBHub/DBHub配置手顺' },
-          { text: 'DBHub 配置内容说明', link: '/DBHub/DBHub配置内容说明' },
-          { text: 'Codex 配置手顺', link: '/DBHub/Codex配置手顺' },
-          { text: 'DeepSeek-Harness 配置手顺', link: '/DBHub/DeepSeek-Harness配置手顺' }
+          {
+            text: 'DpackWebNew',
+            collapsed: false,
+            items: [
+              { text: 'DBHub 简介', link: '/DBHub/DpackWebNew/DBHub简介' },
+              { text: 'DBHub 配置手顺', link: '/DBHub/DpackWebNew/DBHub配置手顺' },
+              { text: 'DBHub 配置内容说明', link: '/DBHub/DpackWebNew/DBHub配置内容说明' },
+              { text: 'Codex 配置手顺', link: '/DBHub/DpackWebNew/Codex配置手顺' },
+              { text: 'DeepSeek-Harness 配置手顺', link: '/DBHub/DpackWebNew/DeepSeek-Harness配置手顺' }
+            ]
+          }
+        ]
+      },
+      {
+        text: 'DSH',
+        items: [
+          { text: '配置与同步', link: '/dsh/' }
+        ]
+      },
+      {
+        text: 'VSCode',
+        items: [
+          { text: 'Profile 导入与导出', link: '/vscode/' }
         ]
       }
     ],

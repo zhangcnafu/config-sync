@@ -16,7 +16,7 @@ DBHub 是 Bytebase 开源的数据库 MCP Server，让 Codex、DeepSeek Harness 
 
 ## 本目录的配置
 
-仓库的 `configs/DBHub/` 目录同步了一套 D-PACK PostgreSQL 配置，共 9 个数据源：Local、UAT、PRD 各包含 SD、MD、YIMM 三个数据库。
+仓库的 `configs/DBHub/DpackWebNew/` 目录保存了一套 D-PACK PostgreSQL 配置，共 9 个数据源：Local、UAT、PRD 各包含 SD、MD、YIMM 三个数据库。
 
 | 环境 | 连接方式 | 当前 SQL 工具设置 |
 | --- | --- | --- |
@@ -26,25 +26,29 @@ DBHub 是 Bytebase 开源的数据库 MCP Server，让 Codex、DeepSeek Harness 
 
 这里的 Local 是配置中的环境标签，实际连接地址由 DSN 决定，不代表一定连接 `localhost`。远程环境使用 `lazy = true`，首次调用时才尝试连接。
 
-同步目录中的 `.env` 是脱敏模板，`REDACTED_USER`、`REDACTED_PASSWORD` 需要在本机运行目录中填写真实值。AWS 凭据仍由用户目录下的 `.aws` 管理。
+使用前，将仓库 `configs/DBHub/DpackWebNew/` 里面的全部文件（包括隐藏的 `.env`）直接复制到 `~/.config/dbhub/`，不要额外套一层 `DpackWebNew/`。复制命令见[配置手顺](DBHub配置手顺.md#copy-config)。文中 `~` 表示当前用户的主目录；复制后的 `.env` 仍是脱敏模板，需在 `~/.config/dbhub/.env` 中将 `REDACTED_USER`、`REDACTED_PASSWORD` 等占位值改为真实值。AWS 凭据仍由 `~/.aws/` 管理。
+
+项目中的 `configs/DBHub/DpackWebNew/.env` 是脱敏模板，不含真实密码。包含密码的完整版请从[真实 .env 配置文件（含密码）](https://prd.ymsl.com.cn/a1share/page/site/a1stream/documentlibrary?positionedRef=workspace://SpacesStore/16ee2d12-11d1-4006-82da-b8131a11b790#target=workspace://SpacesStore/acea3e58-d012-4b2e-97db-b568e922e388)获取，再手动保存或合并到 `~/.config/dbhub/.env`；已有有效配置时先备份并合并。完整版仅用于本机运行，项目中的 `.env` 继续保留模板内容。
 
 ```text
 config-sync/
 ├── configs/
 │   └── DBHub/
-│       ├── .env                                      脱敏的凭据模板
-│       ├── DBHub.toml                                数据源与工具配置
-│       ├── Start-DpackWebNew-UAT-DB-tunnel.cmd         UAT 隧道
-│       ├── Start-DpackWebNew-PRD-SD-DB-tunnel.cmd      PRD SD 隧道
-│       ├── Start-DpackWebNew-PRD-MD-DB-tunnel.cmd      PRD MD 隧道
-│       └── Start-DpackWebNew-PRD-YIMM-DB-tunnel.cmd    PRD YIMM 隧道
+│       └── DpackWebNew/
+│           ├── .env                                      脱敏的凭据模板
+│           ├── DBHub.toml                                数据源与工具配置
+│           ├── Start-DpackWebNew-UAT-DB-tunnel.cmd         UAT 隧道
+│           ├── Start-DpackWebNew-PRD-SD-DB-tunnel.cmd      PRD SD 隧道
+│           ├── Start-DpackWebNew-PRD-MD-DB-tunnel.cmd      PRD MD 隧道
+│           └── Start-DpackWebNew-PRD-YIMM-DB-tunnel.cmd    PRD YIMM 隧道
 └── docs/
     └── DBHub/
-        ├── DBHub简介.md
-        ├── DBHub配置手顺.md
-        ├── DBHub配置内容说明.md
-        ├── Codex配置手顺.md
-        └── DeepSeek-Harness配置手顺.md
+        └── DpackWebNew/
+            ├── DBHub简介.md
+            ├── DBHub配置手顺.md
+            ├── DBHub配置内容说明.md
+            ├── Codex配置手顺.md
+            └── DeepSeek-Harness配置手顺.md
 ```
 
 ## 文档入口
@@ -93,4 +97,4 @@ npx skills add bytebase/dbhub
 - [DBHub TOML 配置](https://dbhub.ai/config/toml)
 - [DBHub 使用笔记（Notion）](https://app.notion.com/p/DBhub-41b42e5c3c63800d8e89d8527335277d)
 
-本文于 2026-12-14 根据本机配置与官方文档整理；实际数据源以仓库 `configs/DBHub/DBHub.toml` 为准。
+本文于 2026-12-14 根据本机配置与官方文档整理；模板来自仓库 `configs/DBHub/DpackWebNew/`，实际数据源以复制后的 `~/.config/dbhub/DBHub.toml` 为准。

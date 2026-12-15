@@ -4,7 +4,7 @@
 
 **可以让 agent 根据本文档配置。** 可将本文路径交给 Agent，并使用以下提示：
 
-> 请根据本文档为本机 DeepSeek Harness 配置 DBHub MCP。先确认当前使用的 profile、Node.js 与 DBHub 入口路径；合并现有 cordis.patch.yml，不覆盖其他插件。保留 cwd，不把真实 DSN 或密码写进 patch。已有运行目录 .env 不要用脱敏模板覆盖；缺少凭据时提示我在本机填写。完成后检查工具发现，并用选定 Local 数据源执行只读查询验证。
+> 请根据本文档为本机 DeepSeek Harness 配置 DBHub MCP。先确认当前使用的 profile、Node.js 与 DBHub 入口路径；合并现有 cordis.patch.yml，不覆盖其他插件。先把仓库 configs/DBHub/DpackWebNew/ 内的全部文件（含隐藏 .env）复制到 ~/.config/dbhub/，将文中的 ~ 展开成当前用户主目录。保留 cwd，不把真实 DSN 或密码写进 patch。已有运行目录 .env 不要用脱敏模板覆盖；缺少凭据时提示我在本机填写。完成后检查工具发现，并用选定 Local 数据源执行只读查询验证。
 
 ## 1. 安装和准备配置
 
@@ -15,17 +15,19 @@ node --version
 npm install -g @bytebase/dbhub@latest
 ```
 
-将仓库 `configs/DBHub/` 目录中的 `DBHub.toml`、4 个隧道脚本和脱敏 `.env` 配置到 `%USERPROFILE%\.config\dbhub`。已有运行配置时先本地备份并合并，保留真实 `.env`；首次安装需在运行目录中填入真实凭据。
+先将仓库 `configs/DBHub/DpackWebNew/` **里面的全部文件**复制到 `~/.config/dbhub/`，包括隐藏的 `.env`，不要再套一层 `DpackWebNew/`。具体命令见[复制配置到运行目录](DBHub配置手顺.md#copy-config)。已有运行配置时先本地备份并合并，保留真实 `.env`；首次安装需在运行目录中填入真实凭据。
 
-本机运行目录是 `C:\Users\mid2523\.config\dbhub`。同步目录保留脱敏值，文件和变量用途见[配置内容说明](DBHub配置内容说明.md)。
+项目中的 `configs/DBHub/DpackWebNew/.env` 是脱敏模板，不含真实密码。包含密码的完整版请从[真实 .env 配置文件（含密码）](https://prd.ymsl.com.cn/a1share/page/site/a1stream/documentlibrary?positionedRef=workspace://SpacesStore/16ee2d12-11d1-4006-82da-b8131a11b790#target=workspace://SpacesStore/acea3e58-d012-4b2e-97db-b568e922e388)获取，再手动保存或合并到 `~/.config/dbhub/.env`；已有有效配置时先备份并合并。完整版仅用于本机运行，项目中的 `.env` 继续保留模板内容。
+
+文中 `~` 表示当前用户的主目录。复制后，在 `~/.config/dbhub/.env` 中填写真实 DSN 和密码；后续加载的是该运行目录内的配置，文件和变量用途见[配置内容说明](DBHub配置内容说明.md)。
 
 ## 2. 定位 node.exe 和 DBHub 入口
 
-本机的参考路径为：
+下面以用户目录中的 fnm 安装为例，使用 `~` 表示当前用户主目录：
 
 ```text
-Node:  C:\Users\mid2523\AppData\Roaming\fnm\aliases\default\node.exe
-DBHub: C:\Users\mid2523\AppData\Roaming\fnm\aliases\default\node_modules\@bytebase\dbhub\dist\index.js
+Node:  ~/AppData/Roaming/fnm/aliases/default/node.exe
+DBHub: ~/AppData/Roaming/fnm/aliases/default/node_modules/@bytebase/dbhub/dist/index.js
 ```
 
 其他机器、Node.js 版本或全局安装方式可能不同。使用准备运行 DBHub 的 Node.js 环境执行：
@@ -42,10 +44,10 @@ Windows 上 `dbhub.cmd` / `dbhub.ps1` 是命令包装器。本机 DSH 曾在直�
 
 ## 3. 编辑 desktop profile 的 patch
 
-本机配置文件：
+desktop profile 的配置文件：
 
 ```text
-C:\Users\mid2523\.dsh\profiles\desktop\cordis.patch.yml
+~/.dsh/profiles/desktop/cordis.patch.yml
 ```
 
 其他 profile 应修改其实际使用的文件，不能把 `desktop` 路径机械套用到 `web` 或其他 profile。编辑前在本机备份原文件。
@@ -59,18 +61,18 @@ C:\Users\mid2523\.dsh\profiles\desktop\cordis.patch.yml
       config:
         serverName: dbhub
         transport: stdio
-        command: 'C:\Users\mid2523\AppData\Roaming\fnm\aliases\default\node.exe'
+        command: '~/AppData/Roaming/fnm/aliases/default/node.exe'
         args:
-          - 'C:\Users\mid2523\AppData\Roaming\fnm\aliases\default\node_modules\@bytebase\dbhub\dist\index.js'
+          - '~/AppData/Roaming/fnm/aliases/default/node_modules/@bytebase/dbhub/dist/index.js'
           - '--transport'
           - 'stdio'
           - '--config'
-          - 'C:\Users\mid2523\.config\dbhub\DBHub.toml'
-        cwd: 'C:\Users\mid2523\.config\dbhub'
+          - '~/.config/dbhub/DBHub.toml'
+        cwd: '~/.config/dbhub'
         startupTimeoutMs: 30000
 ```
 
-这是本机当前 DBHub 插件行的配置写法，用户名和安装路径需要按实际机器调整。YAML 使用空格缩进；这里的单引号字符串无需转义反斜杠。
+这是配置模板，保存前将所有 `~` 展开成当前用户主目录的绝对路径，并将 Node.js 与 DBHub 入口替换为上一节实际查到的路径。不要假定 YAML 字符串会自动展开 `~`。运行目录和 TOML 路径可在 PowerShell 中用 `(Resolve-Path '~/.config/dbhub').Path` 和 `(Resolve-Path '~/.config/dbhub/DBHub.toml').Path` 获取。YAML 使用空格缩进；这里的单引号字符串无需转义反斜杠。
 
 | 项目 | 作用 |
 | --- | --- |
@@ -80,7 +82,7 @@ C:\Users\mid2523\.dsh\profiles\desktop\cordis.patch.yml
 | `command` | 实际启动的 Node.js 可执行文件 |
 | `args` 第 1 项 | DBHub 的 JS 入口；后续项才是 DBHub 的参数 |
 | `cwd` | DBHub 工作目录，设为实际存放 `.env` 的目录 |
-| `startupTimeoutMs` | 启动和初始工具同步预算，单位为毫秒；这里是 30 秒 |
+| `startupTimeoutMs` | 启动和初始工具发现预算，单位为毫秒；这里是 30 秒 |
 
 字段依据见 [DSH MCP Client 官方文档](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/mcp/mcp-client/README.md)，profile 与 patch 的关系见[官方架构文档](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/architecture.md)。
 
@@ -88,7 +90,7 @@ C:\Users\mid2523\.dsh\profiles\desktop\cordis.patch.yml
 
 ## 4. 保留 cwd，避免面板编辑丢失
 
-`cwd` 必须指向运行配置目录，例如 `C:\Users\mid2523\.config\dbhub`。仅指定 `--config` 的绝对路径，不能保证 DBHub 读取该文件旁的 `.env`。
+`cwd` 必须指向运行配置目录，例如 `~/.config/dbhub`。仅指定 `--config` 的绝对路径，不能保证 DBHub 读取该文件旁的 `.env`。
 
 按本机配置记录，所用 `dsh-mcp-studio` 扩展面板会显示 `@deepseek-ai/dsh-mcp-client` 行并提供启停，但当时的编辑表单没有工作目录字段，编辑保存可能删除 `cwd`。因此这条配置优先在 patch 文件中维护；若通过面板保存，随后核对 `cwd` 是否仍存在。这属于本机面板版本的使用记录，不能视为所有 DSH 版本的固定行为。
 
@@ -104,7 +106,7 @@ SELECT current_database() AS database_name, current_user AS user_name, now() AS 
 
 4. 验证 UAT / PRD 前，先启动相应 SSM 隧道，并在请求中明确目标数据源。
 
-Notion 原记录验证的是 3 个 Local 数据源、6 个工具；当前同步配置已包含 9 个数据源，不能再以“恰好 6 个工具”作为验收标准。远程源设置了延迟连接，必须实际查询才能验证网络和认证。
+Notion 原记录验证的是 3 个 Local 数据源、6 个工具；当前场景模板已包含 9 个数据源，不能再以“恰好 6 个工具”作为验收标准。远程源设置了延迟连接，必须实际查询才能验证网络和认证。
 
 ## 6. 常见问题
 

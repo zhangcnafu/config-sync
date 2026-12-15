@@ -4,7 +4,7 @@
 
 **可以让 agent 根据本文档配置。** 可直接将本文路径交给 Agent，并使用以下提示：
 
-> 请根据本文档为本机 Codex 配置 DBHub MCP。先确认 Node.js、DBHub 安装位置和现有 MCP 配置；保留其他 MCP，避免重复注册。按本机用户名调整绝对路径，保留工作目录 cwd。同步目录的 .env 仅作为脱敏模板；已有真实 .env 不要覆盖，缺少凭据时提示我在本机填写。完成后用只读查询验证，不在对话或文档中输出密码。
+> 请根据本文档为本机 Codex 配置 DBHub MCP。先确认 Node.js、DBHub 安装位置和现有 MCP 配置；保留其他 MCP，避免重复注册。先把仓库 configs/DBHub/DpackWebNew/ 内的全部文件（含隐藏 .env）复制到 ~/.config/dbhub/，将文中的 ~ 展开成当前用户主目录，保留工作目录 cwd。仓库模板目录的 .env 仅作为脱敏模板；已有真实 .env 不要覆盖，缺少凭据时提示我在本机填写。完成后用只读查询验证，不在对话或文档中输出密码。
 
 ## 1. 安装并确认 DBHub
 
@@ -20,13 +20,20 @@ Get-Command dbhub
 
 ## 2. 准备本机运行配置
 
-同步目录是 `D:\dev\zhangcanfu\config-sync\configs\DBHub`。建议运行配置继续放在 `%USERPROFILE%\.config\dbhub`；本机对应 `C:\Users\mid2523\.config\dbhub`。
+先将仓库 `configs/DBHub/DpackWebNew/` **里面的全部文件**复制到 `~/.config/dbhub/`，包括隐藏的 `.env`，不要再套一层 `DpackWebNew/`。具体命令见[复制配置到运行目录](DBHub配置手顺.md#copy-config)。已有配置时先备份并合并，保留真实 `.env`。
 
-首次配置时，将同步目录根部的 `DBHub.toml`、4 个 `.cmd` 脚本和脱敏 `.env` 复制到运行目录。若该目录已有配置，先在本机备份，再合并；保留已有真实 `.env`，不要用脱敏模板覆盖。
+项目中的 `configs/DBHub/DpackWebNew/.env` 是脱敏模板，不含真实密码。包含密码的完整版请从[真实 .env 配置文件（含密码）](https://prd.ymsl.com.cn/a1share/page/site/a1stream/documentlibrary?positionedRef=workspace://SpacesStore/16ee2d12-11d1-4006-82da-b8131a11b790#target=workspace://SpacesStore/acea3e58-d012-4b2e-97db-b568e922e388)获取，再手动保存或合并到 `~/.config/dbhub/.env`；已有有效配置时先备份并合并。完整版仅用于本机运行，项目中的 `.env` 继续保留模板内容。
 
-在运行目录的 `.env` 中填写 3 个 Local DSN 和 6 个 UAT / PRD 密码，变量名和含义见[配置内容说明](DBHub配置内容说明.md)。同步目录中保留脱敏值。
+复制后，在 `~/.config/dbhub/.env` 中填写 3 个 Local DSN 和 6 个 UAT / PRD 密码；各文件作用见[配置内容说明](DBHub配置内容说明.md)。
 
-本文后续示例使用本机运行路径；其他用户需要同时替换配置文件路径和工作目录。若改用其他运行目录，这两处也必须一起调整。
+文中 `~` 表示当前用户的主目录。下表及 TOML 示例使用 `~` 简写展示路径；实际填写界面或保存配置前，必须把它替换为当前机器的绝对路径。复制完成后，在 PowerShell 中执行以下命令获得参数和工作目录：
+
+```powershell
+(Resolve-Path '~/.config/dbhub/DBHub.toml').Path
+(Resolve-Path '~/.config/dbhub').Path
+```
+
+若改用其他运行目录，`--config` 和 `cwd` 两处必须一起调整。
 
 ## 3. 通过设置界面添加 MCP
 
@@ -44,10 +51,10 @@ Get-Command dbhub
 | 参数第 1 项 | `--transport` | 指定传输方式的选项名 |
 | 参数第 2 项 | `stdio` | 上一项的值 |
 | 参数第 3 项 | `--config` | 指定 TOML 配置文件 |
-| 参数第 4 项 | `C:\Users\mid2523\.config\dbhub\DBHub.toml` | 配置文件的完整路径 |
+| 参数第 4 项 | `~/.config/dbhub/DBHub.toml` | 配置文件的完整路径 |
 | 环境变量 | 留空 | 本方案由 DBHub 自行加载运行目录中的 `.env` |
 | 环境变量传递 | 留空 | 本方案无需额外转发变量；不添加空变量项 |
-| 工作目录 | `C:\Users\mid2523\.config\dbhub` | 对应 `cwd`，使 DBHub 能找到 `.env` |
+| 工作目录 | `~/.config/dbhub` | 对应 `cwd`，使 DBHub 能找到 `.env` |
 
 **四个参数分别占一项。** 不把整条命令放进“启动命令”，也不把四个参数合并成一项；路径字段无需额外包裹引号。
 
@@ -55,13 +62,13 @@ Get-Command dbhub
 
 ## 4. 对应的 config.toml
 
-界面配置对应用户级文件 `%USERPROFILE%\.codex\config.toml`。本机启用的配置为：
+界面配置对应用户级文件 `~/.codex/config.toml`。以下为路径模板；保存前将 `~` 展开为当前用户主目录的绝对路径：
 
 ```toml
 [mcp_servers.dbhub-mcp]
 command = "dbhub"
-args = ["--transport", "stdio", "--config", 'C:\Users\mid2523\.config\dbhub\DBHub.toml']
-cwd = 'C:\Users\mid2523\.config\dbhub'
+args = ["--transport", "stdio", "--config", '~/.config/dbhub/DBHub.toml']
+cwd = '~/.config/dbhub'
 ```
 
 可以通过界面配置，也可以编辑该文件，选择一种方式完成即可。已有同名表时修改原表，不能重复添加 `[mcp_servers.dbhub-mcp]`。TOML 的单引号字符串可直接书写 Windows 反斜杠路径。
@@ -100,17 +107,17 @@ SELECT current_database() AS database_name, current_user AS user_name, now() AS 
 | 远程连接拒绝或超时 | 检查 AWS 凭据、隧道窗口和对应本地端口 |
 | 修改配置后看不到新工具 | 重启 DBHub MCP，必要时重启 Codex / 新建会话 |
 
-本机 Codex 的 `command = "dbhub"` 已有配置参考；如果另一台机器无法启动命令包装器，可改为原生可执行文件方式。下面路径来自本机 fnm 安装，使用前必须确认实际位置：
+本机 Codex 的 `command = "dbhub"` 已有配置参考；如果另一台机器无法启动命令包装器，可改为原生可执行文件方式。下面以用户目录中的 fnm 安装为例，使用前将 `~` 展开，并确认 Node.js 和 DBHub 的实际安装位置：
 
 ```toml
 [mcp_servers.dbhub-mcp]
-command = 'C:\Users\mid2523\AppData\Roaming\fnm\aliases\default\node.exe'
+command = '~/AppData/Roaming/fnm/aliases/default/node.exe'
 args = [
-  'C:\Users\mid2523\AppData\Roaming\fnm\aliases\default\node_modules\@bytebase\dbhub\dist\index.js',
+  '~/AppData/Roaming/fnm/aliases/default/node_modules/@bytebase/dbhub/dist/index.js',
   "--transport", "stdio", "--config",
-  'C:\Users\mid2523\.config\dbhub\DBHub.toml',
+  '~/.config/dbhub/DBHub.toml',
 ]
-cwd = 'C:\Users\mid2523\.config\dbhub'
+cwd = '~/.config/dbhub'
 ```
 
 此配置替换原来的同名表。定位安装路径的方法见 [DeepSeek Harness 配置手顺](DeepSeek-Harness配置手顺.md)。

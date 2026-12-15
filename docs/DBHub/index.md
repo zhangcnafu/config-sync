@@ -1,0 +1,17 @@
+# DBHub
+
+本章节按使用场景整理 DBHub 的配置和客户端接入手顺。各场景的配置保存在仓库 `configs/DBHub/` 下的同名目录中。
+
+## DpackWebNew
+
+DpackWebNew 场景覆盖 Local、UAT、PRD 的 PostgreSQL 数据源，以及 Codex 和 DeepSeek Harness 客户端接入。
+
+仓库模板目录：`configs/DBHub/DpackWebNew/`。使用前，将该子目录里面的全部文件（含隐藏的 `.env`）复制到 `~/.config/dbhub/`，不要额外套一层 `DpackWebNew/`；`~` 表示当前用户的主目录。复制步骤见[配置手顺](./DpackWebNew/DBHub配置手顺.md#copy-config)。
+
+按以下顺序阅读：
+
+1. [DBHub 简介](./DpackWebNew/DBHub简介.md)
+2. [DBHub 配置手顺](./DpackWebNew/DBHub配置手顺.md)
+3. [DBHub 配置内容说明](./DpackWebNew/DBHub配置内容说明.md)
+4. [Codex 配置手顺](./DpackWebNew/Codex配置手顺.md)
+5. [DeepSeek-Harness 配置手顺](./DpackWebNew/DeepSeek-Harness配置手顺.md)

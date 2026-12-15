@@ -5,25 +5,27 @@
 ```
 config-sync/
 ├─ configs/                     软件配置与同步脚本
-│  ├─ DBHub/                    配置、脱敏模板和数据库隧道脚本
+│  ├─ DBHub/
+│  │  ├─ README.md              场景配置入口
+│  │  └─ DpackWebNew/           配置、脱敏模板和数据库隧道脚本
 │  ├─ dsh/
 │  │  ├─ config.json            profile 名、本机路径、仓库目录
 │  │  ├─ config.local.example.json 本机覆盖模板（实际值不入库）
 │  │  ├─ sync.ps1               status / push / pull
-│  │  ├─ README.md
+│  │  ├─ README.md              指向文档站的使用说明
 │  │  └─ desktop/               desktop profile 的清单
-│  │     ├─ package.json
-│  │     ├─ pnpm-lock.yaml
-│  │     ├─ pnpm-workspace.yaml
-│  │     └─ cordis.patch.yml
 │  └─ vscode/
 │     ├─ profiles/
 │     │  └─ docs.code-profile   从 VSCode 导出的 docs profile
-│     └─ README.md
+│     └─ README.md              指向文档站的使用说明
 ├─ docs/                        VitePress 文档
 │  ├─ .vitepress/config.mts     站点配置、导航与侧边栏
 │  ├─ index.md                  文档首页
-│  └─ DBHub/                    DBHub 介绍与配置手顺
+│  ├─ DBHub/
+│  │  ├─ index.md               DBHub 场景入口
+│  │  └─ DpackWebNew/           场景介绍与五篇配置文档
+│  ├─ dsh/index.md              DSH 配置与同步
+│  └─ vscode/index.md           VSCode Profile 配置
 ├─ .githooks/pre-commit          提交前自动抓 DSH 清单并暂存
 ├─ package.json                 文档开发、构建与预览命令
 ├─ package-lock.json
@@ -37,13 +39,19 @@ VSCode 只存导出的 `.code-profile` 文件，命名 `configs/vscode/profiles/
 
 ## 项目文档
 
-文档入口：[config-sync 文档](docs/index.md)。DBHub 文档按以下顺序阅读：
+文档入口：[config-sync 首页](docs/index.md)。
 
-1. [DBHub 简介](docs/DBHub/DBHub简介.md)
-2. [DBHub 配置手顺](docs/DBHub/DBHub配置手顺.md)
-3. [DBHub 配置内容说明](docs/DBHub/DBHub配置内容说明.md)
-4. [Codex 配置手顺](docs/DBHub/Codex配置手顺.md)
-5. [DeepSeek-Harness 配置手顺](docs/DBHub/DeepSeek-Harness配置手顺.md)
+- [DBHub](docs/DBHub/index.md)：按场景组织配置与接入手顺。
+- [DSH 配置与同步](docs/dsh/index.md)：profile 清单、同步命令和常见问题。
+- [VSCode Profile 配置](docs/vscode/index.md)：配置的导出、导入与更新。
+
+DBHub 的 DpackWebNew 场景按以下顺序阅读：
+
+1. [DBHub 简介](docs/DBHub/DpackWebNew/DBHub简介.md)
+2. [DBHub 配置手顺](docs/DBHub/DpackWebNew/DBHub配置手顺.md)
+3. [DBHub 配置内容说明](docs/DBHub/DpackWebNew/DBHub配置内容说明.md)
+4. [Codex 配置手顺](docs/DBHub/DpackWebNew/Codex配置手顺.md)
+5. [DeepSeek-Harness 配置手顺](docs/DBHub/DpackWebNew/DeepSeek-Harness配置手顺.md)
 
 在仓库根目录使用 Node.js 22 或更高版本运行：
 
@@ -59,7 +67,7 @@ npm run docs:build
 npm run docs:preview
 ```
 
-构建输出位于 `docs/.vitepress/dist/`。文档统一维护在 `docs/DBHub/`，软件配置统一放在 `configs/`，其中 DBHub 配置与隧道脚本位于 `configs/DBHub/`。
+构建输出位于 `docs/.vitepress/dist/`。文档统一维护在 `docs/`，DBHub 的 DpackWebNew 场景文档位于 `docs/DBHub/DpackWebNew/`，软件配置统一放在 `configs/`，其中 DBHub 配置与隧道脚本位于 `configs/DBHub/DpackWebNew/`。
 
 ## 同步模型
 
@@ -150,7 +158,7 @@ configs/vscode/profiles/docs.code-profile
 | 更新 | 改完配置重新 Export 一次覆盖，`git diff` 里能看到设置和扩展的变化 |
 
 `.code-profile` 是自包含的单行 JSON（profile 名、settings、extensions、可选的 keybindings/tasks/snippets/mcp），
-导入不依赖本机路径。细节见 [configs/vscode/README.md](configs/vscode/README.md)。
+导入不依赖本机路径。细节见 [VSCode 文档](docs/vscode/index.md)。
 
 ## 永不入库
 
@@ -170,4 +178,4 @@ profile 内的运行态：`node_modules/`、`cordis.yml`（生成物，恒为 `[
   `!!js process.env.BSK_PATH`，避免每台机器各自改 patch。
 - DSH 升级后 `package.json` 里的 bundle 版本号会变，正常提交即可。
 
-VSCode 部分见 [configs/vscode/README.md](configs/vscode/README.md)，DSH 细节见 [configs/dsh/README.md](configs/dsh/README.md)。
+VSCode 部分见 [VSCode 文档](docs/vscode/index.md)，DSH 细节见 [DSH 文档](docs/dsh/index.md)。
