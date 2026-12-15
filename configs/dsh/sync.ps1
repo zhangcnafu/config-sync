@@ -1,14 +1,14 @@
 #Requires -Version 5.1
 <#
 .SYNOPSIS
-    在“本机 DSH profile”和“仓库 dsh/<profile>/”之间同步配置清单。
+    在“本机 DSH profile”和“仓库 configs/dsh/<profile>/”之间同步配置清单。
 
 .DESCRIPTION
     默认同步 desktop profile：
         本机  %USERPROFILE%\.dsh\profiles\desktop\
-        仓库  dsh\desktop\
+        仓库  configs/dsh\desktop\
 
-    两个路径都来自 dsh/config.json，里面的 {profile} 会被替换成实际 profile 名；
+    两个路径都来自 configs/dsh/config.json，里面的 {profile} 会被替换成实际 profile 名；
     不同电脑路径不同时，用 config.local.json 覆盖（不入库），或用参数临时指定。
 
     只同步纯文本清单：package.json、pnpm-lock.yaml、pnpm-workspace.yaml、cordis.patch.yml
@@ -27,16 +27,16 @@
     临时指定本机 profile 目录，优先于配置文件；支持 ~、%VAR% 和 {profile}
 
 .EXAMPLE
-    pwsh -File dsh/sync.ps1 status
+    pwsh -File configs/dsh/sync.ps1 status
 
 .EXAMPLE
-    pwsh -File dsh/sync.ps1 push -Stage
+    pwsh -File configs/dsh/sync.ps1 push -Stage
 
 .EXAMPLE
-    pwsh -File dsh/sync.ps1 status -Profile web
+    pwsh -File configs/dsh/sync.ps1 status -Profile web
 
 .EXAMPLE
-    pwsh -File dsh/sync.ps1 pull -ProfileDir "D:\dsh-data\profiles\desktop"
+    pwsh -File configs/dsh/sync.ps1 pull -ProfileDir "D:\dsh-data\profiles\desktop"
 #>
 [CmdletBinding(SupportsShouldProcess = $true)]
 param(
@@ -53,7 +53,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
-$RepoRoot = Split-Path -Parent $PSScriptRoot
+$RepoRoot = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $ConfigPath = Join-Path $PSScriptRoot 'config.json'
 $LocalConfigPath = Join-Path $PSScriptRoot 'config.local.json'
 
@@ -131,7 +131,7 @@ $ProfileDir = Resolve-ConfigPath (Expand-ProfileTemplate $localTemplate $Profile
 
 # 仓库清单目录：命令行 > 配置 > 默认
 $repoTemplate = if (-not [string]::IsNullOrWhiteSpace($RepoDir)) { $RepoDir } else { [string]$config.repoDir }
-if ([string]::IsNullOrWhiteSpace($repoTemplate)) { $repoTemplate = 'dsh/{profile}' }
+if ([string]::IsNullOrWhiteSpace($repoTemplate)) { $repoTemplate = 'configs/dsh/{profile}' }
 $RepoDir = Resolve-ConfigPath (Expand-ProfileTemplate $repoTemplate $Profile)
 
 # 仓库内相对路径（用于 git add）
@@ -169,7 +169,7 @@ if ($Action -eq 'status') {
 
 if (-not (Test-Path -LiteralPath $ProfileDir -PathType Container)) {
     Write-Host ("本机 profile 目录不存在：{0}" -f $ProfileDir) -ForegroundColor Red
-    Write-Host '改 dsh/config.json 的 profileDir，或建 dsh/config.local.json 覆盖，或用 -ProfileDir 指定。' -ForegroundColor Yellow
+    Write-Host '改 configs/dsh/config.json 的 profileDir，或建 configs/dsh/config.local.json 覆盖，或用 -ProfileDir 指定。' -ForegroundColor Yellow
     exit 2
 }
 

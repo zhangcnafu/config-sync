@@ -16,7 +16,7 @@ DBHub 是 Bytebase 开源的数据库 MCP Server，让 Codex、DeepSeek Harness 
 
 ## 本目录的配置
 
-本目录同步了一套 D-PACK PostgreSQL 配置，共 9 个数据源：Local、UAT、PRD 各包含 SD、MD、YIMM 三个数据库。
+仓库的 `configs/DBHub/` 目录同步了一套 D-PACK PostgreSQL 配置，共 9 个数据源：Local、UAT、PRD 各包含 SD、MD、YIMM 三个数据库。
 
 | 环境 | 连接方式 | 当前 SQL 工具设置 |
 | --- | --- | --- |
@@ -29,29 +29,32 @@ DBHub 是 Bytebase 开源的数据库 MCP Server，让 Codex、DeepSeek Harness 
 同步目录中的 `.env` 是脱敏模板，`REDACTED_USER`、`REDACTED_PASSWORD` 需要在本机运行目录中填写真实值。AWS 凭据仍由用户目录下的 `.aws` 管理。
 
 ```text
-DBHub/
-├── .env                                      脱敏的凭据模板
-├── DBHub.toml                                数据源与工具配置
-├── Start-DpackWebNew-UAT-DB-tunnel.cmd         UAT 隧道
-├── Start-DpackWebNew-PRD-SD-DB-tunnel.cmd      PRD SD 隧道
-├── Start-DpackWebNew-PRD-MD-DB-tunnel.cmd      PRD MD 隧道
-├── Start-DpackWebNew-PRD-YIMM-DB-tunnel.cmd    PRD YIMM 隧道
+config-sync/
+├── configs/
+│   └── DBHub/
+│       ├── .env                                      脱敏的凭据模板
+│       ├── DBHub.toml                                数据源与工具配置
+│       ├── Start-DpackWebNew-UAT-DB-tunnel.cmd         UAT 隧道
+│       ├── Start-DpackWebNew-PRD-SD-DB-tunnel.cmd      PRD SD 隧道
+│       ├── Start-DpackWebNew-PRD-MD-DB-tunnel.cmd      PRD MD 隧道
+│       └── Start-DpackWebNew-PRD-YIMM-DB-tunnel.cmd    PRD YIMM 隧道
 └── docs/
-    ├── DBHub简介.md
-    ├── DBHub数据库连接配置说明.md
-    ├── Codex配置手顺.md
-    ├── DeepSeek-Harness配置手顺.md
-    └── DBHub配置内容说明.md
+    └── DBHub/
+        ├── DBHub简介.md
+        ├── DBHub配置手顺.md
+        ├── DBHub配置内容说明.md
+        ├── Codex配置手顺.md
+        └── DeepSeek-Harness配置手顺.md
 ```
 
 ## 文档入口
 
 | 文档 | 内容 |
 | --- | --- |
-| [数据库连接配置说明](DBHub数据库连接配置说明.md) | Local / UAT / PRD 的连接顺序、隧道和端口 |
+| [DBHub 配置手顺](DBHub配置手顺.md) | Local / UAT / PRD 的连接顺序、隧道和端口 |
+| [DBHub 配置内容说明](DBHub配置内容说明.md) | 各文件用途、`cwd`、参数、环境变量、超时及官方文档 |
 | [Codex 配置手顺](Codex配置手顺.md) | 通过“设置 → 插件 → MCP”接入，附 TOML 配置 |
-| [DeepSeek Harness 配置手顺](DeepSeek-Harness配置手顺.md) | 在 desktop profile 中添加 DBHub 插件行 |
-| [配置内容说明](DBHub配置内容说明.md) | 各文件用途、`cwd`、参数、环境变量、超时及官方文档 |
+| [DeepSeek-Harness 配置手顺](DeepSeek-Harness配置手顺.md) | 在 desktop profile 中添加 DBHub 插件行 |
 
 ## 选择传输方式
 
@@ -90,4 +93,4 @@ npx skills add bytebase/dbhub
 - [DBHub TOML 配置](https://dbhub.ai/config/toml)
 - [DBHub 使用笔记（Notion）](https://app.notion.com/p/DBhub-41b42e5c3c63800d8e89d8527335277d)
 
-本文于 2026-12-14 根据本机配置与官方文档整理；实际数据源以本目录 `DBHub.toml` 为准。
+本文于 2026-12-14 根据本机配置与官方文档整理；实际数据源以仓库 `configs/DBHub/DBHub.toml` 为准。

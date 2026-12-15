@@ -6,8 +6,8 @@
 
 | 目录 | 本机位置 | 用途 |
 | --- | --- | --- |
-| 配置同步目录 | `D:\dev\zhangcanfu\config-sync\DBHub` | 保存可同步的配置、隧道脚本和脱敏 `.env` 模板 |
-| 文档目录 | `D:\dev\zhangcanfu\config-sync\DBHub\docs` | 保存本说明和各项配置手顺 |
+| 配置同步目录 | `D:\dev\zhangcanfu\config-sync\configs\DBHub` | 保存可同步的配置、隧道脚本和脱敏 `.env` 模板 |
+| 文档目录 | `D:\dev\zhangcanfu\config-sync\docs\DBHub` | 保存本说明和各项配置手顺 |
 | 本机运行目录 | `C:\Users\mid2523\.config\dbhub` | 保存实际运行使用的 `DBHub.toml`、真实 `.env` 和隧道脚本 |
 
 客户端配置中的 `--config` 和 `cwd` 要指向实际运行目录。更换机器或运行位置时，两处都要更新。文档目录不用于加载数据库凭据。
@@ -16,21 +16,21 @@
 
 ## 2. 每个文件干什么
 
-下表中的相对路径以同步目录 `DBHub/` 为根。
+下表中的相对路径均以仓库根目录为根：配置位于 `configs/DBHub/`，文档位于 `docs/DBHub/`。
 
 | 文件 | 作用 | 何时修改 |
 | --- | --- | --- |
-| `DBHub.toml` | 定义 9 个数据源、连接选项和工具限制；由 `--config` 显式加载 | 增删库、修改端口、超时或只读策略时 |
-| `.env` | 供 TOML 的 `${变量名}` 引用；同步副本为脱敏模板，运行副本填真实值 | 初始化或凭据轮换时 |
-| `Start-DpackWebNew-UAT-DB-tunnel.cmd` | 检查 UAT AWS 身份，建立共享的 UAT 数据库隧道 | AWS profile、目标节点、RDS 地址或端口改变时 |
-| `Start-DpackWebNew-PRD-SD-DB-tunnel.cmd` | 建立 PRD SD 隧道，监听 `25432` | 同上 |
-| `Start-DpackWebNew-PRD-MD-DB-tunnel.cmd` | 建立 PRD MD 隧道，监听 `25433` | 同上 |
-| `Start-DpackWebNew-PRD-YIMM-DB-tunnel.cmd` | 建立 PRD YIMM 隧道，监听 `25434` | 同上 |
-| `docs/DBHub简介.md` | DBHub 的用途、传输方式及文档导航 | 更新整体介绍时 |
-| `docs/DBHub数据库连接配置说明.md` | 环境、端口与实际连接步骤 | 数据源或隧道方案变更时 |
-| `docs/Codex配置手顺.md` | Codex 界面及对应 TOML 配置 | 客户端接入方式变更时 |
-| `docs/DeepSeek-Harness配置手顺.md` | DSH profile patch 的配置步骤 | DSH 插件或启动路径变更时 |
-| `docs/DBHub配置内容说明.md` | 文件职责、加载关系、字段和官方资料 | 配置约定变更时 |
+| `configs/DBHub/DBHub.toml` | 定义 9 个数据源、连接选项和工具限制；由 `--config` 显式加载 | 增删库、修改端口、超时或只读策略时 |
+| `configs/DBHub/.env` | 供 TOML 的 `${变量名}` 引用；同步副本为脱敏模板，运行副本填真实值 | 初始化或凭据轮换时 |
+| `configs/DBHub/Start-DpackWebNew-UAT-DB-tunnel.cmd` | 检查 UAT AWS 身份，建立共享的 UAT 数据库隧道 | AWS profile、目标节点、RDS 地址或端口改变时 |
+| `configs/DBHub/Start-DpackWebNew-PRD-SD-DB-tunnel.cmd` | 建立 PRD SD 隧道，监听 `25432` | 同上 |
+| `configs/DBHub/Start-DpackWebNew-PRD-MD-DB-tunnel.cmd` | 建立 PRD MD 隧道，监听 `25433` | 同上 |
+| `configs/DBHub/Start-DpackWebNew-PRD-YIMM-DB-tunnel.cmd` | 建立 PRD YIMM 隧道，监听 `25434` | 同上 |
+| `docs/DBHub/DBHub简介.md` | DBHub 的用途、传输方式及文档导航 | 更新整体介绍时 |
+| `docs/DBHub/DBHub配置手顺.md` | 环境、端口与实际连接步骤 | 数据源或隧道方案变更时 |
+| `docs/DBHub/Codex配置手顺.md` | Codex 界面及对应 TOML 配置 | 客户端接入方式变更时 |
+| `docs/DBHub/DeepSeek-Harness配置手顺.md` | DSH profile patch 的配置步骤 | DSH 插件或启动路径变更时 |
+| `docs/DBHub/DBHub配置内容说明.md` | 文件职责、加载关系、字段和官方资料 | 配置约定变更时 |
 
 以下文件在用户目录或程序安装目录中，不属于本同步副本：
 
@@ -87,7 +87,7 @@ dbhub --transport stdio --config '.\DBHub.toml'
 
 | 位置 / 字段 | 含义 | 本方案如何使用 |
 | --- | --- | --- |
-| `.env` | DBHub 自行读取的环境变量文件 | 存放真实 DSN 和密码 |
+| `configs/DBHub/.env` | DBHub 自行读取的环境变量文件 | 存放真实 DSN 和密码 |
 | TOML 中 `${SdLocalDsn}` 等 | 从 DBHub 进程环境读取对应值 | 不把真实 DSN 写进 TOML |
 | Codex“环境变量” / `env` | 客户端为子进程显式设置变量 | 本方案留空 |
 | Codex“环境变量传递” / `env_vars` | 允许将指定变量从客户端环境传给子进程 | 本方案无需额外设置 |
@@ -196,7 +196,7 @@ DBHub 的 TOML 热重载不意味着客户端一定立即发现新增工具，�
 | 安装要求与全局命令 | [DBHub Installation](https://dbhub.ai/installation) |
 | stdio / HTTP、启动参数 | [DBHub Command-Line Options](https://dbhub.ai/config/command-line) |
 | sources、tools、插值、热重载 | [DBHub TOML Configuration](https://dbhub.ai/config/toml) |
-| `.env` 搜索与加载实现 | [DBHub 官方源码 env.ts](https://github.com/bytebase/dbhub/blob/main/src/config/env.ts) |
+| `configs/DBHub/.env` 搜索与加载实现 | [DBHub 官方源码 env.ts](https://github.com/bytebase/dbhub/blob/main/src/config/env.ts) |
 | 对象检索 | [search_objects](https://dbhub.ai/tools/search-objects) |
 | SQL、只读和返回行数 | [execute_sql](https://dbhub.ai/tools/execute-sql) |
 | Codex MCP 接入 | [Codex MCP](https://developers.openai.com/codex/mcp/) |

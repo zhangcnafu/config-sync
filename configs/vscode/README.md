@@ -3,7 +3,7 @@
 只存放从 VSCode 导出的 `.code-profile` 文件，不做脚本同步。
 
 ```
-vscode/
+configs/vscode/
 ├─ profiles/
 │  └─ docs.code-profile     ← 从 docs profile 导出
 └─ README.md
@@ -14,7 +14,7 @@ vscode/
 ## 怎么导出
 
 VSCode → 左下角齿轮 → **Profiles** → 选中 profile（如 `docs`）→ 右侧 `...` → **Export...**，
-保存到 `vscode/profiles/<profile 名>.code-profile`。
+保存到 `configs/vscode/profiles/<profile 名>.code-profile`。
 
 ## 怎么导入
 
@@ -36,6 +36,6 @@ VSCode → **Profiles** → `New Profile` 下拉 → **Import Profile...** → �
 
 ## 注意
 
-- 不复用 `dsh/sync.ps1` 的自动抓取：profile 不会随本机改动自动更新，改完配置要重新导出一次覆盖。
+- 不复用 `configs/dsh/sync.ps1` 的自动抓取：profile 不会随本机改动自动更新，改完配置要重新导出一次覆盖。
 - 每次重新导出后，`git diff` 会显示变化（设置项、扩展增删），按需提交。
 - `.code-profile` 里可能含本机绝对路径（例如某些设置的路径值），提交前看一眼 diff，必要时先删掉。

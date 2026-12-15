@@ -15,7 +15,7 @@ node --version
 npm install -g @bytebase/dbhub@latest
 ```
 
-将本目录上一级的 `DBHub.toml`、4 个隧道脚本和脱敏 `.env` 配置到 `%USERPROFILE%\.config\dbhub`。已有运行配置时先本地备份并合并，保留真实 `.env`；首次安装需在运行目录中填入真实凭据。
+将仓库 `configs/DBHub/` 目录中的 `DBHub.toml`、4 个隧道脚本和脱敏 `.env` 配置到 `%USERPROFILE%\.config\dbhub`。已有运行配置时先本地备份并合并，保留真实 `.env`；首次安装需在运行目录中填入真实凭据。
 
 本机运行目录是 `C:\Users\mid2523\.config\dbhub`。同步目录保留脱敏值，文件和变量用途见[配置内容说明](DBHub配置内容说明.md)。
 

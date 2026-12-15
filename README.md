@@ -1,55 +1,90 @@
 # config-sync
 
-跨机器同步软件配置的单一仓库。目前覆盖 **DeepSeek Harness（DSH）** 和 **VSCode**。
+跨机器同步软件配置的单一仓库。目前覆盖 **DeepSeek Harness（DSH）**、**VSCode** 和 **DBHub**。
 
 ```
 config-sync/
-├─ dsh/
-│  ├─ config.json               仓库配置：profile 名、本机路径、仓库目录
-│  ├─ config.local.example.json 本机覆盖模板 → 复制成 config.local.json（不入库）
-│  ├─ sync.ps1                  status / push / pull
-│  ├─ README.md
-│  └─ desktop/                  ← desktop profile 的清单
-│     ├─ package.json           插件依赖 + 启用的 bundle 列表
-│     ├─ pnpm-lock.yaml         精确版本锁
-│     ├─ pnpm-workspace.yaml    pnpm 安装参数与脚本审批
-│     └─ cordis.patch.yml       配置覆盖层
-├─ vscode/
-│  ├─ profiles/
-│  │  └─ docs.code-profile      ← 从 VSCode 导出的 docs profile
-│  └─ README.md
-├─ .githooks/pre-commit         提交前自动抓 DSH 清单并暂存
+├─ configs/                     软件配置与同步脚本
+│  ├─ DBHub/                    配置、脱敏模板和数据库隧道脚本
+│  ├─ dsh/
+│  │  ├─ config.json            profile 名、本机路径、仓库目录
+│  │  ├─ config.local.example.json 本机覆盖模板（实际值不入库）
+│  │  ├─ sync.ps1               status / push / pull
+│  │  ├─ README.md
+│  │  └─ desktop/               desktop profile 的清单
+│  │     ├─ package.json
+│  │     ├─ pnpm-lock.yaml
+│  │     ├─ pnpm-workspace.yaml
+│  │     └─ cordis.patch.yml
+│  └─ vscode/
+│     ├─ profiles/
+│     │  └─ docs.code-profile   从 VSCode 导出的 docs profile
+│     └─ README.md
+├─ docs/                        VitePress 文档
+│  ├─ .vitepress/config.mts     站点配置、导航与侧边栏
+│  ├─ index.md                  文档首页
+│  └─ DBHub/                    DBHub 介绍与配置手顺
+├─ .githooks/pre-commit          提交前自动抓 DSH 清单并暂存
+├─ package.json                 文档开发、构建与预览命令
+├─ package-lock.json
+├─ README.md
 ├─ .gitignore
 └─ .gitattributes
 ```
 
-DSH 按 profile 分目录（`dsh/desktop/`），以后同步 `web` 再加 `dsh/web/`；
-VSCode 只存导出的 `.code-profile` 文件，命名 `vscode/profiles/<profile>.code-profile`。
+DSH 按 profile 分目录（`configs/dsh/desktop/`），以后同步 `web` 再加 `configs/dsh/web/`；
+VSCode 只存导出的 `.code-profile` 文件，命名 `configs/vscode/profiles/<profile>.code-profile`。
+
+## 项目文档
+
+文档入口：[config-sync 文档](docs/index.md)。DBHub 文档按以下顺序阅读：
+
+1. [DBHub 简介](docs/DBHub/DBHub简介.md)
+2. [DBHub 配置手顺](docs/DBHub/DBHub配置手顺.md)
+3. [DBHub 配置内容说明](docs/DBHub/DBHub配置内容说明.md)
+4. [Codex 配置手顺](docs/DBHub/Codex配置手顺.md)
+5. [DeepSeek-Harness 配置手顺](docs/DBHub/DeepSeek-Harness配置手顺.md)
+
+在仓库根目录使用 Node.js 22 或更高版本运行：
+
+```powershell
+npm ci
+npm run docs:dev
+```
+
+按终端提示打开本地文档地址。构建与预览：
+
+```powershell
+npm run docs:build
+npm run docs:preview
+```
+
+构建输出位于 `docs/.vitepress/dist/`。文档统一维护在 `docs/DBHub/`，软件配置统一放在 `configs/`，其中 DBHub 配置与隧道脚本位于 `configs/DBHub/`。
 
 ## 同步模型
 
-仓库里的 `dsh/desktop/` 是**清单快照**，本机 `~/.dsh/profiles/desktop/` 是**真正生效的 profile**。
+仓库里的 `configs/dsh/desktop/` 是**清单快照**，本机 `~/.dsh/profiles/desktop/` 是**真正生效的 profile**。
 DSH 没有跨机同步，所以靠显式操作：
 
 | 命令 | 方向 | 说明 |
 |---|---|---|
-| `pwsh -File dsh/sync.ps1 status` | 只读 | 比对两边哈希，列出一致 / 不一致 / 只在一侧 |
-| `pwsh -File dsh/sync.ps1 push -Stage` | 本机 → 仓库 | 把改动过的清单写进 `dsh/desktop/` 并暂存 |
-| `pwsh -File dsh/sync.ps1 pull` | 仓库 → 本机 | 用仓库版本覆盖本机 profile（先备份到 `%TEMP%`） |
+| `pwsh -File configs/dsh/sync.ps1 status` | 只读 | 比对两边哈希，列出一致 / 不一致 / 只在一侧 |
+| `pwsh -File configs/dsh/sync.ps1 push -Stage` | 本机 → 仓库 | 把改动过的清单写进 `configs/dsh/desktop/` 并暂存 |
+| `pwsh -File configs/dsh/sync.ps1 pull` | 仓库 → 本机 | 用仓库版本覆盖本机 profile（先备份到 `%TEMP%`） |
 
 `git config core.hooksPath .githooks` 已设置：每次 `git commit` 会先跑
-`dsh/sync.ps1 push -Stage -Quiet`，把本机最新清单自动带进提交——**改了配置就不会漏提交**。
+`configs/dsh/sync.ps1 push -Stage -Quiet`，把本机最新清单自动带进提交——**改了配置就不会漏提交**。
 停用：`git config --unset core.hooksPath`。
 
 ## 本机路径可配置
 
-不同电脑的用户名、盘符、DSH_HOME 可能不同。`dsh/config.json`：
+不同电脑的用户名、盘符、DSH_HOME 可能不同。`configs/dsh/config.json`：
 
 ```json
 {
   "profile": "desktop",
   "profileDir": "~/.dsh/profiles/{profile}",
-  "repoDir": "dsh/{profile}"
+  "repoDir": "configs/dsh/{profile}"
 }
 ```
 
@@ -60,7 +95,7 @@ DSH 没有跨机同步，所以靠显式操作：
 | `repoDir` | 仓库内存放清单的目录 |
 
 `profileDir` / `repoDir` 里的 `{profile}` 会被替换成实际 profile 名，所以默认值就写成了
-`~/.dsh/profiles/{profile}` 和 `dsh/{profile}`。
+`~/.dsh/profiles/{profile}` 和 `configs/dsh/{profile}`。
 
 **优先级**（高 → 低）：
 
@@ -68,11 +103,11 @@ DSH 没有跨机同步，所以靠显式操作：
 2. `config.local.json`（每台机器自己建，**不入库**）
 
    ```powershell
-   Copy-Item dsh\config.local.example.json dsh\config.local.json
-   notepad dsh\config.local.json
+   Copy-Item configs/dsh\config.local.example.json configs/dsh\config.local.json
+   notepad configs/dsh\config.local.json
    ```
 
-3. `dsh/config.json`（入库，所有机器共用）
+3. `configs/dsh/config.json`（入库，所有机器共用）
 
 默认值用 `~` 展开，所以**用户名不同**的电脑不用改任何东西；只有 DSH_HOME 被搬家、
 或者要同步别的 profile 时才需要用 1 或 2。
@@ -83,8 +118,8 @@ DSH 没有跨机同步，所以靠显式操作：
 git clone <repo-url> D:\Code\config-sync
 cd D:\Code\config-sync
 git config core.hooksPath .githooks
-pwsh -File dsh/sync.ps1 status     # 确认找到了本机 profile
-pwsh -File dsh/sync.ps1 pull       # 用仓库版本覆盖本机清单（首次按需）
+pwsh -File configs/dsh/sync.ps1 status     # 确认找到了本机 profile
+pwsh -File configs/dsh/sync.ps1 pull       # 用仓库版本覆盖本机清单（首次按需）
 ```
 
 `pull` 会把被覆盖的原文件备份到 `%TEMP%\dsh-config-backup\<时间戳>\`。
@@ -95,9 +130,9 @@ pwsh -File dsh/sync.ps1 pull       # 用仓库版本覆盖本机清单（首次�
 
 | 场景 | 操作 |
 |---|---|
-| 查差异 | `pwsh -File dsh/sync.ps1 status` |
+| 查差异 | `pwsh -File configs/dsh/sync.ps1 status` |
 | 改了 DSH 配置要入库 | `git commit` 即可（钩子自动抓取），或先 `push -Stage` |
-| 拉到别机器的改动 | `git pull` → `pwsh -File dsh/sync.ps1 pull` → 重启 DSH |
+| 拉到别机器的改动 | `git pull` → `pwsh -File configs/dsh/sync.ps1 pull` → 重启 DSH |
 | 同步别的 profile | `-Profile web`（或改 `config.json` 的 `profile`） |
 
 ## VSCode
@@ -105,17 +140,17 @@ pwsh -File dsh/sync.ps1 pull       # 用仓库版本覆盖本机清单（首次�
 只存 VSCode 自己导出的 `.code-profile` 文件，没有脚本、不自动同步：
 
 ```
-vscode/profiles/docs.code-profile
+configs/vscode/profiles/docs.code-profile
 ```
 
 | 步骤 | 操作 |
 |---|---|
-| 导出 | VSCode → Profiles → 选中 profile → `...` → **Export...** → 存到 `vscode/profiles/<profile>.code-profile` |
+| 导出 | VSCode → Profiles → 选中 profile → `...` → **Export...** → 存到 `configs/vscode/profiles/<profile>.code-profile` |
 | 导入 | VSCode → Profiles → `New Profile` 下拉 → **Import Profile...** → 选这个文件 |
 | 更新 | 改完配置重新 Export 一次覆盖，`git diff` 里能看到设置和扩展的变化 |
 
 `.code-profile` 是自包含的单行 JSON（profile 名、settings、extensions、可选的 keybindings/tasks/snippets/mcp），
-导入不依赖本机路径。细节见 [vscode/README.md](vscode/README.md)。
+导入不依赖本机路径。细节见 [configs/vscode/README.md](configs/vscode/README.md)。
 
 ## 永不入库
 
@@ -135,4 +170,4 @@ profile 内的运行态：`node_modules/`、`cordis.yml`（生成物，恒为 `[
   `!!js process.env.BSK_PATH`，避免每台机器各自改 patch。
 - DSH 升级后 `package.json` 里的 bundle 版本号会变，正常提交即可。
 
-VSCode 部分见 [vscode/README.md](vscode/README.md)，DSH 细节见 [dsh/README.md](dsh/README.md)。
+VSCode 部分见 [configs/vscode/README.md](configs/vscode/README.md)，DSH 细节见 [configs/dsh/README.md](configs/dsh/README.md)。

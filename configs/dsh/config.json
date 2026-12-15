@@ -2,5 +2,5 @@
   "$comment": "profile 名；profileDir/repoDir 里的 {profile} 会被替换。每台机器路径不同就复制 config.local.example.json 为 config.local.json 覆盖（不入库）。",
   "profile": "desktop",
   "profileDir": "~/.dsh/profiles/{profile}",
-  "repoDir": "dsh/{profile}"
+  "repoDir": "configs/dsh/{profile}"
 }

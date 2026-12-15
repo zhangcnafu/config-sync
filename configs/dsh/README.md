@@ -4,7 +4,7 @@
 清单来源默认是本机 `%USERPROFILE%\.dsh\profiles\<profile>\`。
 
 ```
-dsh/
+configs/dsh/
 ├─ config.json               仓库配置（入库）
 ├─ config.local.example.json 本机覆盖模板
 ├─ config.local.json         本机实际值（gitignore，自己创建）
@@ -39,7 +39,7 @@ DSH 的层序是：各 bundle 层 → profile 的 `cordis.patch.yml` → 启动�
 {
   "profile": "desktop",
   "profileDir": "~/.dsh/profiles/{profile}",
-  "repoDir": "dsh/{profile}"
+  "repoDir": "configs/dsh/{profile}"
 }
 ```
 
@@ -62,30 +62,32 @@ DSH 的层序是：各 bundle 层 → profile 的 `cordis.patch.yml` → 启动�
 - 同一台机器上有多套数据目录
 
 ```powershell
-Copy-Item config.local.example.json config.local.json
-notepad config.local.json
+Copy-Item configs/dsh/config.local.example.json configs/dsh/config.local.json
+notepad configs/dsh/config.local.json
 ```
 
 ## 命令
 
+以下命令均在仓库根目录执行。
+
 ```powershell
 # 看两边差异（会打印实际解析到的路径与 profile 名）
-pwsh -File dsh/sync.ps1 status
+pwsh -File configs/dsh/sync.ps1 status
 
 # 本机 -> 仓库，并 git add
-pwsh -File dsh/sync.ps1 push -Stage
+pwsh -File configs/dsh/sync.ps1 push -Stage
 
 # 仓库 -> 本机（先备份原文件到 %TEMP%\dsh-config-backup）
-pwsh -File dsh/sync.ps1 pull
+pwsh -File configs/dsh/sync.ps1 pull
 
 # 同步别的 profile
-pwsh -File dsh/sync.ps1 status -Profile web
+pwsh -File configs/dsh/sync.ps1 status -Profile web
 
 # 临时指定本机目录
-pwsh -File dsh/sync.ps1 status -ProfileDir "D:\dsh-data\profiles\desktop"
+pwsh -File configs/dsh/sync.ps1 status -ProfileDir "D:\dsh-data\profiles\desktop"
 
 # 预览会改哪些文件
-pwsh -File dsh/sync.ps1 pull -WhatIf
+pwsh -File configs/dsh/sync.ps1 pull -WhatIf
 ```
 
 | 参数 | 默认值 | 说明 |
@@ -108,7 +110,7 @@ pwsh -File dsh/sync.ps1 pull -WhatIf
 
 1. 在 DSH 里改配置（插件页开关、设置页、手改 `cordis.patch.yml`）
 2. `git commit` —— pre-commit 钩子自动 `push -Stage`，改动进本次提交
-3. 另一台机器：`git pull` → `pwsh -File dsh/sync.ps1 pull` → 重启 DSH
+3. 另一台机器：`git pull` → `pwsh -File configs/dsh/sync.ps1 pull` → 重启 DSH
 
 ## 故障排查
 

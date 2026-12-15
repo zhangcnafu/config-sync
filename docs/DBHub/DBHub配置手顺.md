@@ -1,4 +1,4 @@
-# DBHub 数据库连接配置说明
+# DBHub 配置手顺
 
 本套配置包含 Local、UAT 和 PRD 三个环境，每个环境各有 SD、MD、YIMM 三个数据源。Local 使用已有 DSN；UAT / PRD 通过 AWS SSM 隧道连接，SQL 工具设为只读。
 
@@ -9,12 +9,12 @@
 | Local | `DpackWebNewSdLocal` | 由 `SdLocalDsn` 决定 | 无，按 DSN 直接连接 |
 | Local | `DpackWebNewMdLocal` | 由 `MdLocalDsn` 决定 | 无，按 DSN 直接连接 |
 | Local | `DpackWebNewYimmLocal` | 由 `YimmLocalDsn` 决定 | 无，按 DSN 直接连接 |
-| UAT | `DpackWebNewSdUat`、`DpackWebNewMdUat`、`DpackWebNewYimmUat` | `25435` | [Start-DpackWebNew-UAT-DB-tunnel.cmd](../Start-DpackWebNew-UAT-DB-tunnel.cmd) |
-| PRD | `DpackWebNewSdPrd` | `25432` | [Start-DpackWebNew-PRD-SD-DB-tunnel.cmd](../Start-DpackWebNew-PRD-SD-DB-tunnel.cmd) |
-| PRD | `DpackWebNewMdPrd` | `25433` | [Start-DpackWebNew-PRD-MD-DB-tunnel.cmd](../Start-DpackWebNew-PRD-MD-DB-tunnel.cmd) |
-| PRD | `DpackWebNewYimmPrd` | `25434` | [Start-DpackWebNew-PRD-YIMM-DB-tunnel.cmd](../Start-DpackWebNew-PRD-YIMM-DB-tunnel.cmd) |
+| UAT | `DpackWebNewSdUat`、`DpackWebNewMdUat`、`DpackWebNewYimmUat` | `25435` | [Start-DpackWebNew-UAT-DB-tunnel.cmd](https://github.com/zhangcnafu/config-sync/blob/main/configs/DBHub/Start-DpackWebNew-UAT-DB-tunnel.cmd) |
+| PRD | `DpackWebNewSdPrd` | `25432` | [Start-DpackWebNew-PRD-SD-DB-tunnel.cmd](https://github.com/zhangcnafu/config-sync/blob/main/configs/DBHub/Start-DpackWebNew-PRD-SD-DB-tunnel.cmd) |
+| PRD | `DpackWebNewMdPrd` | `25433` | [Start-DpackWebNew-PRD-MD-DB-tunnel.cmd](https://github.com/zhangcnafu/config-sync/blob/main/configs/DBHub/Start-DpackWebNew-PRD-MD-DB-tunnel.cmd) |
+| PRD | `DpackWebNewYimmPrd` | `25434` | [Start-DpackWebNew-PRD-YIMM-DB-tunnel.cmd](https://github.com/zhangcnafu/config-sync/blob/main/configs/DBHub/Start-DpackWebNew-PRD-YIMM-DB-tunnel.cmd) |
 
-脚本位于 `DBHub` 根目录，即本文件的上一级；本机运行副本位于 `C:\Users\mid2523\.config\dbhub`。DBHub 专用端口为 `25432` 至 `25435`，与原有连接脚本的 `15432` 至 `15437` 分开，可同时运行。
+脚本位于仓库根目录下的 `configs/DBHub/`，上表链接指向仓库中的脚本源码；本机运行副本位于 `C:\Users\mid2523\.config\dbhub`。DBHub 专用端口为 `25432` 至 `25435`，与原有连接脚本的 `15432` 至 `15437` 分开，可同时运行。
 
 ## 连接步骤
 

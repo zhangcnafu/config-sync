@@ -20,7 +20,7 @@ Get-Command dbhub
 
 ## 2. 准备本机运行配置
 
-同步目录是 `D:\dev\zhangcanfu\config-sync\DBHub`。建议运行配置继续放在 `%USERPROFILE%\.config\dbhub`；本机对应 `C:\Users\mid2523\.config\dbhub`。
+同步目录是 `D:\dev\zhangcanfu\config-sync\configs\DBHub`。建议运行配置继续放在 `%USERPROFILE%\.config\dbhub`；本机对应 `C:\Users\mid2523\.config\dbhub`。
 
 首次配置时，将同步目录根部的 `DBHub.toml`、4 个 `.cmd` 脚本和脱敏 `.env` 复制到运行目录。若该目录已有配置，先在本机备份，再合并；保留已有真实 `.env`，不要用脱敏模板覆盖。
 
@@ -85,7 +85,7 @@ SELECT current_database() AS database_name, current_user AS user_name, now() AS 
 ```
 
 3. 核对结果确实属于选定环境。可给 Agent 下达：“使用 `DpackWebNewSdLocal` 执行上述只读查询，并报告数据库名称。”
-4. 验证 UAT / PRD 前，按[数据库连接配置说明](DBHub数据库连接配置说明.md)启动对应隧道，再显式选择相应数据源。
+4. 验证 UAT / PRD 前，按[数据库连接配置说明](DBHub配置手顺.md)启动对应隧道，再显式选择相应数据源。
 
 当前配置包含 9 个数据源，每个数据源均提供对象检索和 SQL 工具；实际显示数量以客户端发现结果为准。远程数据源延迟连接，工具出现不等于隧道、凭据和数据库连接已经验证成功。
 
