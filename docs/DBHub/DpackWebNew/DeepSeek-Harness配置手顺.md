@@ -104,9 +104,11 @@ desktop profile 的配置文件：
 SELECT current_database() AS database_name, current_user AS user_name, now() AS checked_at;
 ```
 
-4. 验证 UAT / PRD 前，先启动相应 SSM 隧道，并在请求中明确目标数据源。
+4. 验证 UAT / PRD 前，先在 aws-unit 中启动对应环境的转发并核对本地端口，在请求中明确目标数据源。
 
-Notion 原记录验证的是 3 个 Local 数据源、6 个工具；当前场景模板已包含 9 个数据源，不能再以“恰好 6 个工具”作为验收标准。远程源设置了延迟连接，必须实际查询才能验证网络和认证。
+Notion 原记录验证的是 3 个 Local 数据源、6 个工具；当前模板为 9 个数据源各启用 `search_objects`、`execute_sql`、`explain_sql`、`health_check`，共 36 个内置工具。启用新增工具后重启 MCP，以刷新工具发现；不能再以“恰好 6 个工具”作为验收标准。远程源设置了延迟连接，必须实际查询才能验证网络和认证。
+
+UAT 使用 SD `25435`、MD `25436`、YIMM `25437`；PRD 使用 SD `25432`、MD `25433`、YIMM `25434`，对应 aws-unit 中 `dpackwebnew` 项目的 Agent 转发。验证执行计划时向 `explain_sql` 传入 `SELECT 1`；验证健康检查时调用 `health_check`，无需参数。
 
 ## 6. 常见问题
 
@@ -116,10 +118,10 @@ Notion 原记录验证的是 3 个 Local 数据源、6 个工具；当前场景�
 | `ENOENT` / `EINVAL` | 检查 `command` 是否误写为 `dbhub` 包装器，以及 Node.js / JS 入口路径是否存在 |
 | 缺少 `SdLocalDsn` 等变量 | 检查 `cwd`、运行目录 `.env` 和变量名；特别检查面板编辑是否删除 `cwd` |
 | 服务名称冲突 | 查找是否重复注册 `serverName: dbhub`，合并为一条 |
-| 工具可见但数据库访问失败 | 检查真实凭据、目标数据库、隧道窗口和本地端口 |
+| 工具可见但数据库访问失败 | 检查真实凭据、目标数据库、aws-unit 中对应转发的运行状态和本地端口 |
 | Node.js 升级后无法启动 | 重新定位 Node.js 与全局 DBHub 入口，更新 patch 的绝对路径 |
 
-改动 `.env` 后重启 DBHub / DSH；增删数据源后也重新发现工具。当前配置的 UAT / PRD SQL 工具只读，Local 未显式设为只读。
+改动 `.env` 后重启 DBHub / DSH；增删数据源或启停工具后也重新发现工具。当前配置在三个环境均开放全部 4 个内置工具，UAT / PRD 的 SQL 工具只读，Local 的 SQL 显式配置为允许读写。
 
 ## 参考资料
 

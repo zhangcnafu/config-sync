@@ -8,11 +8,13 @@ DBHub 是 Bytebase 开源的数据库 MCP Server，让 Codex、DeepSeek Harness 
 | --- | --- |
 | 探索数据库结构 | 用 `search_objects` 检索 schema、表、视图、字段、索引等对象 |
 | 执行查询 | 用 `execute_sql` 执行 SQL，返回结果 |
+| 查看执行计划 | 用 `explain_sql` 查看计划，不执行目标 SQL |
+| 检查数据库状态 | 用 `health_check` 查看连接状态和缓存命中率 |
 | 管理多个数据库 | 在 `DBHub.toml` 中声明多个 `[[sources]]`，通过数据源 ID 区分工具 |
 | 控制工具行为 | 在 `[[tools]]` 中配置 `readonly`、`max_rows` 等限制 |
 | 使用网页工作台 | HTTP 模式提供 Workbench，可在浏览器中执行工具、查看请求记录 |
 
-两个主要工具按需返回信息：先用 `search_objects` 的 `names`、`summary`、`full` 逐步了解结构，再执行准确的 SQL，避免一次加载大量无关表结构。详见[工具概览](https://dbhub.ai/tools/overview)和[对象检索文档](https://dbhub.ai/tools/search-objects)。
+DBHub 当前有 4 个内置工具。默认只启用 `search_objects` 和 `execute_sql`；`explain_sql`、`health_check` 需要在每个数据源的 `[[tools]]` 中显式启用。查询时先用 `search_objects` 的 `names`、`summary`、`full` 逐步了解结构，再执行准确的 SQL；需要评估查询时可先查看执行计划。详见[工具概览](https://dbhub.ai/tools/overview)和[对象检索文档](https://dbhub.ai/tools/search-objects)。
 
 ## 本目录的配置
 
@@ -20,11 +22,15 @@ DBHub 是 Bytebase 开源的数据库 MCP Server，让 Codex、DeepSeek Harness 
 
 | 环境 | 连接方式 | 当前 SQL 工具设置 |
 | --- | --- | --- |
-| Local | 从 `.env` 中读取完整 DSN，直接连接指定数据库 | 使用默认工具设置，未显式启用只读限制 |
-| UAT | AWS SSM 隧道，共用本地端口 `25435` | 只读，每次最多返回 200 行 |
-| PRD | AWS SSM 隧道，分别使用 `25432`、`25433`、`25434` | 只读，每次最多返回 200 行 |
+| Local | 从 `.env` 中读取完整 DSN，直接连接指定数据库 | `readonly = false`，SQL 允许读写，未设置返回行数上限 |
+| UAT | aws-unit 管理 Agent 转发，SD、MD、YIMM 分别使用 `25435`、`25436`、`25437` | 只读，每次最多返回 200 行 |
+| PRD | aws-unit 管理 AWS SSM 转发，分别使用 `25432`、`25433`、`25434` | 只读，每次最多返回 200 行 |
 
 这里的 Local 是配置中的环境标签，实际连接地址由 DSN 决定，不代表一定连接 `localhost`。远程环境使用 `lazy = true`，首次调用时才尝试连接。
+
+全部 9 个数据源均显式启用 4 个内置工具，共 36 个工具；只有 `execute_sql` 按环境设置读写策略。`explain_sql` 和 `health_check` 本身用于只读分析与诊断，无需额外配置 `readonly`。
+
+查询 UAT / PRD 前，在 aws-unit 的 `dpackwebnew` 项目下启动对应环境、业务库的 Agent 转发，并确认转发的目标 RDS 和本地端口与 `DBHub.toml` 一致。当前按 AWS-Unite 的 `config/connections.local.json` 分别配置 UAT SD、MD、YIMM 三条转发。迁移时先停止原先手动启动的转发，避免占用同一本地端口。
 
 使用前，将仓库 `configs/DBHub/DpackWebNew/` 里面的全部文件（包括隐藏的 `.env`）直接复制到 `~/.config/dbhub/`，不要额外套一层 `DpackWebNew/`。复制命令见[配置手顺](DBHub配置手顺.md#copy-config)。文中 `~` 表示当前用户的主目录；复制后的 `.env` 仍是脱敏模板，需在 `~/.config/dbhub/.env` 中将 `REDACTED_USER`、`REDACTED_PASSWORD` 等占位值改为真实值。AWS 凭据仍由 `~/.aws/` 管理。
 
@@ -36,11 +42,7 @@ config-sync/
 │   └── DBHub/
 │       └── DpackWebNew/
 │           ├── .env                                      脱敏的凭据模板
-│           ├── DBHub.toml                                数据源与工具配置
-│           ├── Start-DpackWebNew-UAT-DB-tunnel.cmd         UAT 隧道
-│           ├── Start-DpackWebNew-PRD-SD-DB-tunnel.cmd      PRD SD 隧道
-│           ├── Start-DpackWebNew-PRD-MD-DB-tunnel.cmd      PRD MD 隧道
-│           └── Start-DpackWebNew-PRD-YIMM-DB-tunnel.cmd    PRD YIMM 隧道
+│           └── DBHub.toml                                数据源与工具配置
 └── docs/
     └── DBHub/
         └── DpackWebNew/
@@ -55,7 +57,7 @@ config-sync/
 
 | 文档 | 内容 |
 | --- | --- |
-| [DBHub 配置手顺](DBHub配置手顺.md) | Local / UAT / PRD 的连接顺序、隧道和端口 |
+| [DBHub 配置手顺](DBHub配置手顺.md) | Local / UAT / PRD 的连接顺序、aws-unit 转发和端口 |
 | [DBHub 配置内容说明](DBHub配置内容说明.md) | 各文件用途、`cwd`、参数、环境变量、超时及官方文档 |
 | [Codex 配置手顺](Codex配置手顺.md) | 通过“设置 → 插件 → MCP”接入，附 TOML 配置 |
 | [DeepSeek-Harness 配置手顺](DeepSeek-Harness配置手顺.md) | 在 desktop profile 中添加 DBHub 插件行 |

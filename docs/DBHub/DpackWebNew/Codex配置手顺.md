@@ -92,9 +92,11 @@ SELECT current_database() AS database_name, current_user AS user_name, now() AS 
 ```
 
 3. 核对结果确实属于选定环境。可给 Agent 下达：“使用 `DpackWebNewSdLocal` 执行上述只读查询，并报告数据库名称。”
-4. 验证 UAT / PRD 前，按[数据库连接配置说明](DBHub配置手顺.md)启动对应隧道，再显式选择相应数据源。
+4. 验证 UAT / PRD 前，按[数据库连接配置说明](DBHub配置手顺.md)在 aws-unit 中启动对应环境的转发，核对本地端口，再显式选择相应数据源。
 
-当前配置包含 9 个数据源，每个数据源均提供对象检索和 SQL 工具；实际显示数量以客户端发现结果为准。远程数据源延迟连接，工具出现不等于隧道、凭据和数据库连接已经验证成功。
+当前配置包含 9 个数据源，每个数据源均提供 `search_objects`、`execute_sql`、`explain_sql`、`health_check`，共 36 个内置工具；实际显示名称包含客户端添加的命名空间前缀。启用新增工具后重启 MCP，以刷新发现结果。Local SQL 允许读写，UAT / PRD SQL 只读；远程数据源延迟连接，工具出现不等于转发、凭据和数据库连接已经验证成功。
+
+可再选择同一数据源调用 `explain_sql`，输入 `SELECT 1` 查看计划；调用 `health_check` 时无需参数。UAT 使用 SD `25435`、MD `25436`、YIMM `25437`；PRD 使用 SD `25432`、MD `25433`、YIMM `25434`，应在 aws-unit 中选择对应的 Agent 转发。
 
 ## 6. 常见问题
 
@@ -104,7 +106,7 @@ SELECT current_database() AS database_name, current_user AS user_name, now() AS 
 | Windows 命令包装器启动失败 | 可参照下方替代配置，使用 `node.exe` 加 DBHub 真实入口 |
 | 提示 `unset environment variable(s)` | 检查工作目录、`.env` 是否存在、变量名大小写及是否填写完整 |
 | 数据库认证失败 | 检查是否仍为 `REDACTED_*`、凭据是否已轮换；修改运行目录 `.env` 后重启 MCP |
-| 远程连接拒绝或超时 | 检查 AWS 凭据、隧道窗口和对应本地端口 |
+| 远程连接拒绝或超时 | 检查 AWS 凭据、aws-unit 中对应转发的运行状态、目标 RDS 和本地端口 |
 | 修改配置后看不到新工具 | 重启 DBHub MCP，必要时重启 Codex / 新建会话 |
 
 本机 Codex 的 `command = "dbhub"` 已有配置参考；如果另一台机器无法启动命令包装器，可改为原生可执行文件方式。下面以用户目录中的 fnm 安装为例，使用前将 `~` 展开，并确认 Node.js 和 DBHub 的实际安装位置：

@@ -10,7 +10,7 @@
 | --- | --- |
 | 复制来源（相对仓库根目录） | `configs/DBHub/DpackWebNew/` |
 | 复制目标 | `~/.config/dbhub/` |
-| 复制内容 | `DBHub.toml`、隐藏文件 `.env`、四个 `.cmd` 隧道脚本 |
+| 复制内容 | `DBHub.toml` 和隐藏文件 `.env` |
 | 复制方式 | 把子目录里的文件直接复制到目标，不额外创建 `DpackWebNew/` 层 |
 
 尚未复制时，先按[复制配置到运行目录](DBHub配置手顺.md#copy-config)执行，其中给出了包含隐藏 `.env` 的 PowerShell 复制命令。已有运行配置时先备份并合并，保留已有真实 `.env`。
@@ -20,11 +20,7 @@
 ```text
 ~/.config/dbhub/
 ├── DBHub.toml
-├── .env
-├── Start-DpackWebNew-UAT-DB-tunnel.cmd
-├── Start-DpackWebNew-PRD-SD-DB-tunnel.cmd
-├── Start-DpackWebNew-PRD-MD-DB-tunnel.cmd
-└── Start-DpackWebNew-PRD-YIMM-DB-tunnel.cmd
+└── .env
 ```
 
 项目中的 `configs/DBHub/DpackWebNew/.env` 是脱敏模板，不含真实密码。包含密码的完整版请从[真实 .env 配置文件（含密码）](https://prd.ymsl.com.cn/a1share/page/site/a1stream/documentlibrary?positionedRef=workspace://SpacesStore/16ee2d12-11d1-4006-82da-b8131a11b790#target=workspace://SpacesStore/acea3e58-d012-4b2e-97db-b568e922e388)获取，再手动保存或合并到 `~/.config/dbhub/.env`；已有有效配置时先备份并合并。完整版仅用于本机运行，项目中的 `.env` 继续保留模板内容。
@@ -42,16 +38,12 @@
 
 ## 2. 运行目录中的每个文件干什么
 
-下表均说明**复制到 `~/.config/dbhub/` 后**的文件。日常修改配置、填写凭据或启动隧道时，都使用这些运行副本。
+下表均说明**复制到 `~/.config/dbhub/` 后**的文件。日常修改 DBHub 配置和填写数据库凭据时，使用这些运行副本；AWS SSM 本地转发在 aws-unit 中统一管理。
 
 | 运行文件 | 作用 | 何时修改 |
 | --- | --- | --- |
 | `~/.config/dbhub/DBHub.toml` | 定义 9 个数据源、连接选项和工具限制；由 `--config` 显式加载 | 增删库、修改端口、超时或只读策略时 |
 | `~/.config/dbhub/.env` | 供 TOML 的 `${变量名}` 引用；复制后填写真实 DSN 和密码 | 初始化或凭据轮换时 |
-| `~/.config/dbhub/Start-DpackWebNew-UAT-DB-tunnel.cmd` | 检查 UAT AWS 身份，建立共享的 UAT 数据库隧道，监听 `25435` | AWS profile、目标节点、RDS 地址或端口改变时 |
-| `~/.config/dbhub/Start-DpackWebNew-PRD-SD-DB-tunnel.cmd` | 建立 PRD SD 隧道，监听 `25432` | 同上 |
-| `~/.config/dbhub/Start-DpackWebNew-PRD-MD-DB-tunnel.cmd` | 建立 PRD MD 隧道，监听 `25433` | 同上 |
-| `~/.config/dbhub/Start-DpackWebNew-PRD-YIMM-DB-tunnel.cmd` | 建立 PRD YIMM 隧道，监听 `25434` | 同上 |
 
 修改仓库模板不会自动更新这些运行副本。仓库模板更新后，需手动比较并复制需要的变更到运行目录，合并时保留真实 `.env`。
 
@@ -62,6 +54,7 @@
 | `~/.codex/config.toml` | Codex 的 MCP 注册配置，保存 `command`、`args`、`cwd` 等 |
 | `~/.dsh/profiles/desktop/cordis.patch.yml` | DSH desktop profile 的插件补丁，保存 DBHub MCP 客户端行 |
 | `~/.aws/config`、`~/.aws/credentials` | AWS CLI 的 profile 和认证资料，由既有登录流程维护 |
+| aws-unit 的转发配置 | 维护对应环境的 AWS profile、目标节点、RDS 地址和本地监听端口 |
 | 全局安装的 `@bytebase/dbhub/dist/index.js` | DBHub 的实际程序入口，由 npm 安装 |
 | `node.exe` | 执行 DBHub JS 程序的 Node.js 运行时 |
 | `~/.agents/skills/dbhub` | 可选的 DBHub Agent Skill，指导“先探索结构、再执行 SQL” |
@@ -78,10 +71,10 @@ DBHub 子进程（stdio）
     ├── 将 ${变量名} 替换为进程环境变量值
     └── 注册各数据源的 MCP 工具
             ├── Local：按完整 DSN 连接数据库
-            └── UAT / PRD：127.0.0.1:2543x → SSM 隧道 → RDS:5432
+            └── UAT / PRD：127.0.0.1:2543x → aws-unit 管理的 SSM 转发 → RDS:5432
 ```
 
-SSM 隧道由 `.cmd` 脚本单独启动。DBHub 仍使用 PostgreSQL 用户名密码登录；AWS 凭据用于建立隧道，本套配置未开启 RDS IAM 数据库认证。
+SSM 本地转发由 aws-unit 统一管理，查询远程数据源前需在 `dpackwebnew` 项目中启动对应环境和业务库的 Agent 转发。UAT SD、MD、YIMM 分别使用 `25435`、`25436`、`25437`；PRD SD、MD、YIMM 分别使用 `25432`、`25433`、`25434`。这些端口来自 AWS-Unite 的 `config/connections.local.json`，对应关系见[数据源和端口](DBHub配置手顺.md#数据源和端口)。转发的本地地址和端口需与 DBHub 配置一致。DBHub 仍使用 PostgreSQL 用户名密码登录；AWS 凭据用于建立转发，本套配置未开启 RDS IAM 数据库认证。
 
 ## 4. command、args 和 cwd
 
@@ -152,8 +145,8 @@ UatSdPassword=REDACTED_PASSWORD
 | `id` | 唯一数据源标识，用于工具后缀和 `tools.source` 引用 | 例如 `DpackWebNewSdUat` |
 | `description` | 帮助 Agent 识别用途和环境 | 标注 UAT / PRD、业务库及只读用途 |
 | `type` | 数据库驱动类型 | `postgres` |
-| `host` | 客户端连接的地址 | `127.0.0.1`，即本机 SSM 隧道入口 |
-| `port` | 本机监听端口 | UAT `25435`；PRD `25432`～`25434` |
+| `host` | 客户端连接的地址 | `127.0.0.1`，即 aws-unit 管理的本地转发入口 |
+| `port` | 本机监听端口，与 aws-unit 的 Agent 路由 `local` 一致 | UAT SD / MD / YIMM 为 `25435` / `25436` / `25437`；PRD 为 `25432` / `25433` / `25434` |
 | `database` | 目标 PostgreSQL 库名 | 各业务环境对应库名 |
 | `user` | PostgreSQL 登录用户 | 当前直接保存在 TOML 中 |
 | `password` | PostgreSQL 登录密码 | 引用 `.env` 的 `${...Password}` |
@@ -167,7 +160,7 @@ UatSdPassword=REDACTED_PASSWORD
 
 ## 7. tools 与只读限制
 
-当前 UAT / PRD 每个数据源都显式配置 `search_objects` 与 `execute_sql`。例如：
+当前所有 9 个数据源都显式启用 4 个内置工具，共 36 个 MCP 工具。启用哪些工具与 SQL 能否写入是两项配置：UAT / PRD 同样开放全部内置工具，只在 `execute_sql` 上限制只读。例如：
 
 ```toml
 [[tools]]
@@ -179,11 +172,30 @@ name = "execute_sql"
 source = "DpackWebNewSdUat"
 readonly = true
 max_rows = 200
+
+[[tools]]
+name = "explain_sql"
+source = "DpackWebNewSdUat"
+
+[[tools]]
+name = "health_check"
+source = "DpackWebNewSdUat"
 ```
 
 `source` 必须与某个 `sources.id` 完全一致。`readonly` 和 `max_rows` 是工具级设置，放在 `[[tools]]` 中。
 
-Local 未显式定义 `[[tools]]`，使用默认的两个工具，且未显式限制只读；UAT / PRD 的 SQL 工具限制为只读、最多 200 行。DBHub 的只读限制不会修改数据库账号本身的授权。详见[工具默认行为](https://dbhub.ai/tools/overview)和 [execute_sql 只读及行数限制](https://dbhub.ai/tools/execute-sql)。
+| 内置工具 | Local | UAT / PRD |
+| --- | --- | --- |
+| `search_objects` | 开放对象检索 | 开放对象检索 |
+| `execute_sql` | `readonly = false`，允许读写，不设置 `max_rows` | `readonly = true`，保留 `max_rows = 200` |
+| `explain_sql` | 开放执行计划 | 开放执行计划 |
+| `health_check` | 开放健康检查 | 开放健康检查 |
+
+未为某个源配置 `[[tools]]` 时，DBHub 仅默认启用 `search_objects`、`execute_sql`，不会自动开放另外两个工具；一旦某个源有任意工具配置，就只启用该源列出的工具。因此本套配置为每个源列出完整的 4 项。自定义工具需要另外定义具体 SQL，不计入上述 36 个内置工具。详见[工具默认行为](https://dbhub.ai/tools/overview)。
+
+`explain_sql` 只生成执行计划，不执行目标 SQL；输入为原始 SQL，不添加 `EXPLAIN` 或 `ANALYZE`。`health_check` 读取连接状态和缓存命中率。二者不需要配置 `readonly` 或 `max_rows`。详见 [explain_sql](https://dbhub.ai/tools/explain-sql)和 [health_check](https://dbhub.ai/tools/health-check)。
+
+DBHub 的 SQL 只读限制不会修改数据库账号本身的授权；Local 实际能执行哪些写入仍取决于账号权限。返回行数与只读规则见 [execute_sql](https://dbhub.ai/tools/execute-sql)。
 
 多数据源时，DBHub 工具名称附加 source ID，例如 `execute_sql_DpackWebNewSdUat`；客户端还可能添加自己的命名空间前缀。使用前应通过 source ID 确认环境，不能只看 `execute_sql` 这个通用名称。
 
@@ -206,9 +218,9 @@ Local 未显式定义 `[[tools]]`，使用默认的两个工具，且未显式�
 | --- | --- |
 | 修改客户端启动命令、参数或 cwd | 保存客户端配置，重新启动 MCP / 客户端 |
 | 修改 `~/.config/dbhub/.env` | 重新启动 MCP，确保重新加载凭据 |
-| 增删数据源 | DBHub 支持 TOML 热重载；本套 stdio 接入仍重新启动 MCP，以刷新工具列表 |
+| 增删数据源或启停工具 | DBHub 支持 TOML 热重载；本套 stdio 接入仍重新启动 MCP，以刷新工具列表 |
 | 修改既有数据源选项 | DBHub 支持 TOML 热重载；检查日志和查询结果，必要时重启 |
-| 修改隧道脚本 | 关闭旧隧道，重新运行所需脚本 |
+| 修改 aws-unit 转发配置 | 在 aws-unit 中重启对应转发；调整本地地址或端口时同步修改 DBHub 的 `host` / `port` |
 
 DBHub 的 TOML 热重载不意味着客户端一定立即发现新增工具，也不应据此假设真实 `.env` 已重新读取。STDIO 的工具发现限制见[官方热重载说明](https://dbhub.ai/config/toml#hot-reload)。
 
@@ -222,6 +234,8 @@ DBHub 的 TOML 热重载不意味着客户端一定立即发现新增工具，�
 | `.env` 搜索与加载实现 | [DBHub 官方源码 env.ts](https://github.com/bytebase/dbhub/blob/main/src/config/env.ts) |
 | 对象检索 | [search_objects](https://dbhub.ai/tools/search-objects) |
 | SQL、只读和返回行数 | [execute_sql](https://dbhub.ai/tools/execute-sql) |
+| 执行计划 | [explain_sql](https://dbhub.ai/tools/explain-sql) |
+| 连接状态和缓存命中率 | [health_check](https://dbhub.ai/tools/health-check) |
 | Codex MCP 接入 | [Codex MCP](https://developers.openai.com/codex/mcp/) |
 | Codex command / args / cwd / env / 超时 | [Codex Configuration Reference](https://developers.openai.com/codex/config-reference/) |
 | DSH MCP 插件及配置字段 | [DSH MCP Client](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/mcp/mcp-client/README.md) |

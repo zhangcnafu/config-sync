@@ -7,7 +7,7 @@ config-sync/
 ├─ configs/                     软件配置与同步脚本
 │  ├─ DBHub/
 │  │  ├─ README.md              场景配置入口
-│  │  └─ DpackWebNew/           配置、脱敏模板和数据库隧道脚本
+│  │  └─ DpackWebNew/           数据源配置和脱敏凭据模板
 │  ├─ dsh/
 │  │  ├─ config.json            profile 名、本机路径、仓库目录
 │  │  ├─ config.local.example.json 本机覆盖模板（实际值不入库）
@@ -67,7 +67,7 @@ npm run docs:build
 npm run docs:preview
 ```
 
-构建输出位于 `docs/.vitepress/dist/`。文档统一维护在 `docs/`，DBHub 的 DpackWebNew 场景文档位于 `docs/DBHub/DpackWebNew/`，软件配置统一放在 `configs/`，其中 DBHub 配置与隧道脚本位于 `configs/DBHub/DpackWebNew/`。
+构建输出位于 `docs/.vitepress/dist/`。文档统一维护在 `docs/`，DBHub 的 DpackWebNew 场景文档位于 `docs/DBHub/DpackWebNew/`，软件配置统一放在 `configs/`，其中 DBHub 数据源配置与脱敏凭据模板位于 `configs/DBHub/DpackWebNew/`。UAT / PRD 的 AWS SSM 本地转发由 aws-unit 统一管理。
 
 ## 同步模型
 
