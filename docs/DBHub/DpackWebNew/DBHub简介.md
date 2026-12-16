@@ -49,8 +49,10 @@ config-sync/
             ├── DBHub简介.md
             ├── DBHub配置手顺.md
             ├── DBHub配置内容说明.md
+            ├── stdio配置.md
             ├── Codex配置手顺.md
-            └── DeepSeek-Harness配置手顺.md
+            ├── DeepSeek-Harness配置手顺.md
+            └── 启动DBHubHTTP服务器.md
 ```
 
 ## 文档入口
@@ -59,15 +61,15 @@ config-sync/
 | --- | --- |
 | [DBHub 配置手顺](DBHub配置手顺.md) | Local / UAT / PRD 的连接顺序、aws-unit 转发和端口 |
 | [DBHub 配置内容说明](DBHub配置内容说明.md) | 各文件用途、`cwd`、参数、环境变量、超时及官方文档 |
-| [Codex 配置手顺](Codex配置手顺.md) | 通过“设置 → 插件 → MCP”接入，附 TOML 配置 |
-| [DeepSeek-Harness 配置手顺](DeepSeek-Harness配置手顺.md) | 在 desktop profile 中添加 DBHub 插件行 |
+| [stdio 配置](stdio配置.md) | stdio 总览，引用 Codex 与 DeepSeek Harness 的详细手顺 |
+| [启动 DBHub HTTP 服务器](启动DBHubHTTP服务器.md) | 独立 HTTP 服务的启动、验证及两个客户端的接入配置 |
 
 ## 选择传输方式
 
 | 方式 | 启动与连接 | 适用情况 |
 | --- | --- | --- |
-| `stdio` | Agent 客户端启动 DBHub 子进程，通过标准输入输出通信，不提供 HTTP 监听端口 | 本机客户端；本文两份配置手顺均采用此方式 |
-| `http` | 独立启动 DBHub，客户端连接其 `/mcp` 地址 | 多客户端连接同一服务，需要单独维护服务进程 |
+| `stdio` | Agent 客户端启动 DBHub 子进程，通过标准输入输出通信，不提供 HTTP 监听端口 | 见 [stdio 配置](stdio配置.md)及其引用的两份客户端手顺 |
+| `http` | 独立启动 DBHub，客户端连接其 `/mcp` 地址 | 见[启动 DBHub HTTP 服务器](启动DBHubHTTP服务器.md)，可供两个客户端共用 |
 
 传输方式详见[官方快速入门](https://dbhub.ai/quickstart#choose-your-transport)。两个客户端各自使用 stdio 时，会各自启动 DBHub 进程；连接池上限也分别计算。
 

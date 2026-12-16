@@ -4,6 +4,8 @@
 
 文中 `~` 表示当前用户的主目录。除明确标注“仓库”的路径外，下文讨论的都是复制到用户目录后的运行配置。客户端接入步骤见 [Codex 配置手顺](Codex配置手顺.md)和 [DeepSeek Harness 配置手顺](DeepSeek-Harness配置手顺.md)。
 
+本页的客户端启动链路以 [stdio 配置](stdio配置.md)为例。HTTP 方式由独立服务器加载同一套本机运行配置，客户端填写 MCP URL，详见[启动 DBHub HTTP 服务器](启动DBHubHTTP服务器.md)。
+
 ## 1. 从仓库复制到运行目录
 
 | 项目 | 路径 / 要求 |

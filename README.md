@@ -23,7 +23,7 @@ config-sync/
 │  ├─ index.md                  文档首页
 │  ├─ DBHub/
 │  │  ├─ index.md               DBHub 场景入口
-│  │  └─ DpackWebNew/           场景介绍与五篇配置文档
+│  │  └─ DpackWebNew/           场景配置与 stdio / HTTP 接入文档
 │  ├─ dsh/index.md              DSH 配置与同步
 │  └─ vscode/index.md           VSCode Profile 配置
 ├─ .githooks/pre-commit          提交前自动抓 DSH 清单并暂存
@@ -50,8 +50,7 @@ DBHub 的 DpackWebNew 场景按以下顺序阅读：
 1. [DBHub 简介](docs/DBHub/DpackWebNew/DBHub简介.md)
 2. [DBHub 配置手顺](docs/DBHub/DpackWebNew/DBHub配置手顺.md)
 3. [DBHub 配置内容说明](docs/DBHub/DpackWebNew/DBHub配置内容说明.md)
-4. [Codex 配置手顺](docs/DBHub/DpackWebNew/Codex配置手顺.md)
-5. [DeepSeek-Harness 配置手顺](docs/DBHub/DpackWebNew/DeepSeek-Harness配置手顺.md)
+4. 选择 [stdio 配置](docs/DBHub/DpackWebNew/stdio配置.md)或[启动 DBHub HTTP 服务器](docs/DBHub/DpackWebNew/启动DBHubHTTP服务器.md)，按对应章节接入 Codex / DeepSeek Harness。
 
 在仓库根目录使用 Node.js 22 或更高版本运行：
 

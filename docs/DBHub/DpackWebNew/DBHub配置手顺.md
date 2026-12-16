@@ -55,7 +55,7 @@ Get-ChildItem -LiteralPath $dbhubRunDir -Force
 
 ## 连接步骤
 
-1. 完成上述复制并填写 `~/.config/dbhub/.env` 后，按 [Codex 配置手顺](Codex配置手顺.md)或 [DeepSeek Harness 配置手顺](DeepSeek-Harness配置手顺.md)接入 DBHub，确保 `cwd` 指向 `~/.config/dbhub/` 展开后的绝对路径，`--config` 指向其中的 `DBHub.toml`。
+1. 完成上述复制并填写 `~/.config/dbhub/.env` 后，选择 [stdio 配置](stdio配置.md)或[启动 DBHub HTTP 服务器](启动DBHubHTTP服务器.md)。stdio 由客户端启动 DBHub；HTTP 由独立服务加载配置。启动 DBHub 的工作目录指向 `~/.config/dbhub/`，`--config` 指向其中的 `DBHub.toml`。
 2. 检查 `~/.config/dbhub/DBHub.toml` 和 `.env` 位于同一目录；已有真实 `.env` 时保留原值。
 3. 连接 UAT / PRD 前，准备好 aws-unit，并按既有登录流程刷新对应环境的 AWS 凭据。AWS 配置和凭据由 `~/.aws/` 管理。
 4. 在 aws-unit 的 `dpackwebnew` 项目中启动上表对应的 Agent 转发，确认所需的本地端口已监听，并在查询期间保持转发运行。UAT 和 PRD 均按 SD、MD、YIMM 分别管理，按需启动本次要访问的业务库转发。

@@ -21,8 +21,16 @@ export default defineConfig({
               { text: 'DBHub 简介', link: '/DBHub/DpackWebNew/DBHub简介' },
               { text: 'DBHub 配置手顺', link: '/DBHub/DpackWebNew/DBHub配置手顺' },
               { text: 'DBHub 配置内容说明', link: '/DBHub/DpackWebNew/DBHub配置内容说明' },
-              { text: 'Codex 配置手顺', link: '/DBHub/DpackWebNew/Codex配置手顺' },
-              { text: 'DeepSeek-Harness 配置手顺', link: '/DBHub/DpackWebNew/DeepSeek-Harness配置手顺' }
+              {
+                text: 'stdio 配置',
+                link: '/DBHub/DpackWebNew/stdio配置',
+                collapsed: false,
+                items: [
+                  { text: 'Codex 配置手顺', link: '/DBHub/DpackWebNew/Codex配置手顺' },
+                  { text: 'DeepSeek-Harness 配置手顺', link: '/DBHub/DpackWebNew/DeepSeek-Harness配置手顺' }
+                ]
+              },
+              { text: '启动 DBHub HTTP 服务器', link: '/DBHub/DpackWebNew/启动DBHubHTTP服务器' }
             ]
           }
         ]

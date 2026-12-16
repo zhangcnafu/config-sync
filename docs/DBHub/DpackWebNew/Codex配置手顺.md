@@ -1,6 +1,8 @@
-# Codex 接入 DBHub 配置手顺
+# Codex 接入 DBHub 配置手顺（stdio）
 
 本文以 Windows 版 Codex 的“设置 → 插件 → MCP”操作为主，参考本机已启用的 `dbhub-mcp` 配置，采用 stdio 方式接入。
+
+本页属于 [stdio 配置](stdio配置.md)。连接独立 HTTP 服务时，使用 [HTTP 服务器文档中的 Codex 配置](启动DBHubHTTP服务器.md#codex-http)。
 
 **可以让 agent 根据本文档配置。** 可直接将本文路径交给 Agent，并使用以下提示：
 

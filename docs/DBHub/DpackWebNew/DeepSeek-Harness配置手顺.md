@@ -1,6 +1,8 @@
-# DeepSeek Harness 接入 DBHub 配置手顺
+# DeepSeek Harness 接入 DBHub 配置手顺（stdio）
 
 本文参考本机 DeepSeek Harness Desktop 的 `desktop` profile 和 [Notion 配置记录](https://app.notion.com/p/dsh-Dbhub-43642e5c3c63800bb1e9e2578b414057)。采用 `@deepseek-ai/dsh-mcp-client` 插件，通过 stdio 启动 DBHub。
+
+本页属于 [stdio 配置](stdio配置.md)。连接独立 HTTP 服务时，使用 [HTTP 服务器文档中的 DeepSeek Harness 配置](启动DBHubHTTP服务器.md#deepseek-harness-http)。
 
 **可以让 agent 根据本文档配置。** 可将本文路径交给 Agent，并使用以下提示：
 

@@ -17,5 +17,10 @@ UAT / PRD 的 AWS SSM 本地转发由 aws-unit 统一管理；DBHub 连接其提
 1. [DBHub 简介](./DpackWebNew/DBHub简介.md)
 2. [DBHub 配置手顺](./DpackWebNew/DBHub配置手顺.md)
 3. [DBHub 配置内容说明](./DpackWebNew/DBHub配置内容说明.md)
-4. [Codex 配置手顺](./DpackWebNew/Codex配置手顺.md)
-5. [DeepSeek-Harness 配置手顺](./DpackWebNew/DeepSeek-Harness配置手顺.md)
+
+## 选择接入方式
+
+| 方式 | 入口 | 客户端配置 |
+| --- | --- | --- |
+| stdio | [stdio 配置](./DpackWebNew/stdio配置.md) | 引用 Codex、DeepSeek Harness 的详细手顺，由客户端启动本地 DBHub |
+| HTTP | [启动 DBHub HTTP 服务器](./DpackWebNew/启动DBHubHTTP服务器.md) | 独立启动服务，文档末尾分别说明两个客户端的 HTTP MCP 配置 |
